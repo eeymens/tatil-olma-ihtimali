@@ -1,5 +1,16 @@
 {
- "days": {},
+ "days": {
+  "2026-12-08": {
+   "answers": {},
+   "bot_pct": 3,
+   "bot_tahmin": 0,
+   "chat_id": 7474115010,
+   "kapandi": false,
+   "message_id": 7,
+   "poll_id": "5814451447433004880",
+   "sonuc": null
+  }
+ },
  "offset": 821736136,
  "players": {},
  "tatil_bitis": null
