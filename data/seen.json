@@ -1,6 +1,293 @@
 {
- "consecutive_failures": 0,
- "failure_alert_sent": false,
- "initialized": false,
- "seen": {}
+ "kaynaklar": {
+  "Bursa": {
+   "consecutive_failures": 0,
+   "failure_alert_sent": false,
+   "initialized": true
+  },
+  "Kocaeli": {
+   "consecutive_failures": 0,
+   "failure_alert_sent": false,
+   "initialized": true
+  },
+  "Sakarya": {
+   "consecutive_failures": 0,
+   "failure_alert_sent": false,
+   "initialized": true
+  },
+  "Yalova": {
+   "consecutive_failures": 0,
+   "failure_alert_sent": false,
+   "initialized": true
+  },
+  "İstanbul": {
+   "consecutive_failures": 1,
+   "failure_alert_sent": false,
+   "initialized": false
+  }
+ },
+ "mgm": {
+  "consecutive_failures": 0,
+  "failure_alert_sent": false
+ },
+ "mgm_seen": {
+  "2026-12-07|1|buzlanma,kar,yağış": "2026-12-07T00:26:17+03:00"
+ },
+ "seen": {
+  "https://bursa.gov.tr/10-kasim-ataturku-anma-programi-2026": {
+   "first_seen": "2026-12-07T00:26:17+03:00",
+   "kaynak": "Bursa",
+   "title": "10 Kasım Atatürk'ü Anma Programı (2026)"
+  },
+  "https://bursa.gov.tr/2026-yili-merkez-ve-tasra-teskilatinda-calistirilmak-uzere-4b-sozlesmeli-personel-alimina-iliskin-sozlu-sinav-duyurusu-merkezicerik": {
+   "first_seen": "2026-12-07T00:26:17+03:00",
+   "kaynak": "Bursa",
+   "title": "2026 YILI MERKEZ VE TAŞRA TEŞKİLATINDA ÇALIŞTIRILMAK ÜZERE 4/B SÖZLEŞMELİ PERSONEL ALIMINA İLİŞKİN SÖZLÜ SINAV DUYURUSU"
+  },
+  "https://bursa.gov.tr/bakanlik-merkez-ve-tasra-teskilati-personeli-gorevde-yukselme-ve-unvan-degisikligi-sinavlari-sinav-giris-belgesi-ile-ilgili-duyuru23-merkezicerik": {
+   "first_seen": "2026-12-07T00:26:17+03:00",
+   "kaynak": "Bursa",
+   "title": "BAKANLIK MERKEZ VE TAŞRA TEŞKİLATI PERSONELİ GÖREVDE YÜKSELME VE ÜNVAN DEĞİŞİKLİĞİ SINAVLARI SINAV GİRİŞ BELGESİ İLE İLGİLİ DUYURU"
+  },
+  "https://bursa.gov.tr/gizlilik-kullanim-ve-telif-haklari": {
+   "first_seen": "2026-12-07T00:26:17+03:00",
+   "kaynak": "Bursa",
+   "title": "Gizlilik, Kullanım ve Telif Hakları"
+  },
+  "https://bursa.gov.tr/il-mahalli-cevre-kurulu-karari-kasim-ayi": {
+   "first_seen": "2026-12-07T00:26:17+03:00",
+   "kaynak": "Bursa",
+   "title": "İl Mahalli Çevre Kurulu Kararı"
+  },
+  "https://bursa.gov.tr/kis-lastigi-uygulamasi-hakkinda-2026": {
+   "first_seen": "2026-12-07T00:26:17+03:00",
+   "kaynak": "Bursa",
+   "title": "Kış Lastiği Uygulaması Hakkında"
+  },
+  "https://bursa.gov.tr/meteorolojik-uyari-2026-46": {
+   "first_seen": "2026-12-07T00:26:17+03:00",
+   "kaynak": "Bursa",
+   "title": "Meteorolojik Uyarı (2026-46)"
+  },
+  "https://bursa.gov.tr/meteorolojik-uyari-2026-47": {
+   "first_seen": "2026-12-07T00:26:17+03:00",
+   "kaynak": "Bursa",
+   "title": "Meteorolojik Uyarı (2026-47)"
+  },
+  "https://bursa.gov.tr/meteorolojik-uyari-2026-50": {
+   "first_seen": "2026-12-07T00:26:17+03:00",
+   "kaynak": "Bursa",
+   "title": "Meteorolojik Uyarı (2026-50)"
+  },
+  "https://bursa.gov.tr/meteorolojik-uyarilar-2026-48": {
+   "first_seen": "2026-12-07T00:26:17+03:00",
+   "kaynak": "Bursa",
+   "title": "Meteorolojik Uyarılar (2026-48)"
+  },
+  "https://bursa.gov.tr/meteorolojik-uyarilar-2026-49": {
+   "first_seen": "2026-12-07T00:26:17+03:00",
+   "kaynak": "Bursa",
+   "title": "Meteorolojik Uyarı (2026-49)"
+  },
+  "https://kocaeli.gov.tr/2026-yili-il-planlama-uzman-yardimcisi-giris-sozlu-sinavi-asilyedek-bilgisine-iliskin-duyuru-merkezicerik": {
+   "first_seen": "2026-12-07T00:26:04+03:00",
+   "kaynak": "Kocaeli",
+   "title": "2026 Yılı İl Planlama Uzman Yardımcısı Giriş (Sözlü) Sınavı Asıl/Yedek Bilgisine İlişkin Duyuru"
+  },
+  "https://kocaeli.gov.tr/2026-yili-merkez-ve-tasra-teskilatinda-calistirilmak-uzere-4b-sozlesmeli-personel-alimina-iliskin-sozlu-sinav-duyurusu-merkezicerik": {
+   "first_seen": "2026-12-07T00:26:04+03:00",
+   "kaynak": "Kocaeli",
+   "title": "2026 YILI MERKEZ VE TAŞRA TEŞKİLATINDA ÇALIŞTIRILMAK ÜZERE 4/B SÖZLEŞMELİ PERSONEL ALIMINA İLİŞKİN SÖZLÜ SINAV DUYURUSU"
+  },
+  "https://kocaeli.gov.tr/25-mayis-etik-gunu-ve-etik-haftasi": {
+   "first_seen": "2026-12-07T00:26:04+03:00",
+   "kaynak": "Kocaeli",
+   "title": "25 Mayıs Etik Günü ve Etik Haftası"
+  },
+  "https://kocaeli.gov.tr/4-evlilik-fuari-acilis-toreni-vali-ilhami-aktasin-katilimlariyla-yapildi": {
+   "first_seen": "2026-12-07T00:26:04+03:00",
+   "kaynak": "Kocaeli",
+   "title": "04.12.2026 4. Evlilik Fuarı Açılış Töreni Vali İlhami Aktaş’ın Katılımlarıyla Yapıldı"
+  },
+  "https://kocaeli.gov.tr/bakanlik-merkez-ve-tasra-teskilati-personeli-gorevde-yukselme-ve-unvan-degisikligi-sinavlari-sinav-giris-belgesi-ile-ilgili-duyuru23-merkezicerik": {
+   "first_seen": "2026-12-07T00:26:04+03:00",
+   "kaynak": "Kocaeli",
+   "title": "BAKANLIK MERKEZ VE TAŞRA TEŞKİLATI PERSONELİ GÖREVDE YÜKSELME VE ÜNVAN DEĞİŞİKLİĞİ SINAVLARI SINAV GİRİŞ BELGESİ İLE İLGİLİ DUYURU"
+  },
+  "https://kocaeli.gov.tr/fahri-trafik-mufettislerine-yonelik-uzaktan-egitim-duyurusu": {
+   "first_seen": "2026-12-07T00:26:04+03:00",
+   "kaynak": "Kocaeli",
+   "title": "Fahri Trafik Müfettişlerine Yönelik Uzaktan Eğitim Duyurusu"
+  },
+  "https://kocaeli.gov.tr/gorevde-yukselme-ve-unvan-degisikligi-yazili-sinavlarina-katilmaya-hak-kazanan-adaylarin-dikkatine-merkezicerik": {
+   "first_seen": "2026-12-07T00:26:04+03:00",
+   "kaynak": "Kocaeli",
+   "title": "GÖREVDE YÜKSELME VE ÜNVAN DEĞİŞİKLİĞİ YAZILI SINAVLARINA KATILMAYA HAK KAZANAN ADAYLARIN DİKKATİNE"
+  },
+  "https://kocaeli.gov.tr/huzurlu-mahalle-huzurlu-koy-guclu-turkiye-kocaeli-programi-icisleri-bakan-yardimcisi-sayin-turan-ve-vali-aktasin-katilimiyla-gerceklesti": {
+   "first_seen": "2026-12-07T00:26:04+03:00",
+   "kaynak": "Kocaeli",
+   "title": "05.12.2026 “Huzurlu Mahalle, Huzurlu Köy, Güçlü Türkiye” Kocaeli Programı, İçişleri Bakan Yardımcısı Sayın Turan ve Vali Aktaş'ın Katılımıyla Gerçekleşti"
+  },
+  "https://kocaeli.gov.tr/icisleri-bakanligi-bakanlik-merkez-ve-tasra-teskilati-personeli-gorevde-yukselme-ve-unvan-degisikligi-sinav-duyurusu11-merkezicerik": {
+   "first_seen": "2026-12-07T00:26:04+03:00",
+   "kaynak": "Kocaeli",
+   "title": "İçişleri Bakanlığı Bakanlık Merkez Ve Taşra Teşkilatı Personeli Görevde Yükselme Ve Ünvan Değişikliği Sınav Duyurusu"
+  },
+  "https://kocaeli.gov.tr/istanbul-kent-universitesi-egitim-duyurusu": {
+   "first_seen": "2026-12-07T00:26:04+03:00",
+   "kaynak": "Kocaeli",
+   "title": "İstanbul Kent Üniversitesi Eğitim Duyurusu"
+  },
+  "https://kocaeli.gov.tr/izmit-halk-egitim-muduru-sadik-iskender-ve-beraberindeki-konuklar-vali-ilhami-aktasi-ziyaret-etti": {
+   "first_seen": "2026-12-07T00:26:04+03:00",
+   "kaynak": "Kocaeli",
+   "title": "04.12.2026 İzmit Halk Eğitim Müdürü Sadık İskender ve Beraberindeki Konuklar Vali İlhami Aktaş’ı Ziyaret Etti"
+  },
+  "https://kocaeli.gov.tr/kamu-binalarinda-yenilenebilir-enerji-projesi-kocaeli-valiligi-otopark-tipi-ges-tesisi-cevre-ve-sosyal-plani": {
+   "first_seen": "2026-12-07T00:26:04+03:00",
+   "kaynak": "Kocaeli",
+   "title": "Kamu Binalarında Yenilenebilir Enerji Projesi Kocaeli Valiliği Otopark Tipi GES Tesisi Çevre ve Sosyal Planı"
+  },
+  "https://kocaeli.gov.tr/kocaeli-il-insan-haklari-kurulu-tarafindan-insan-haklari-gunu-kapsaminda-bir-dizi-ziyaret-gerceklestirdi": {
+   "first_seen": "2026-12-07T00:26:04+03:00",
+   "kaynak": "Kocaeli",
+   "title": "04.12.2026 Kocaeli İl İnsan Hakları Kurulu Tarafından “İnsan Hakları Günü” Kapsamında Bir Dizi Ziyaret Gerçekleştirdi"
+  },
+  "https://kocaeli.gov.tr/tarim-ve-kirsal-kalkinmayi-destekleme-kurumu-ipard-iii-donemi-12-basvuru-cagri-ilani": {
+   "first_seen": "2026-12-07T00:26:04+03:00",
+   "kaynak": "Kocaeli",
+   "title": "Tarım ve Kırsal Kalkınmayı Destekleme Kurumu IPARD III Dönemi 12. Başvuru Çağrı İlanı"
+  },
+  "https://kocaeli.gov.tr/turkiye-muhtarlar-konfederasyonu-genel-baskani-kadir-delibaltadan-vali-ilhami-aktasa-ziyaret": {
+   "first_seen": "2026-12-07T00:26:04+03:00",
+   "kaynak": "Kocaeli",
+   "title": "04.12.2026 Türkiye Muhtarlar Konfederasyonu Genel Başkanı Kadir Delibalta’dan, Vali İlhami Aktaş’a Ziyaret"
+  },
+  "https://kocaeli.gov.tr/vali-ilhami-aktas-darica-abdulhamid-han-camii-ve-kulliyesi-vakfini-ziyaret-etti": {
+   "first_seen": "2026-12-07T00:26:04+03:00",
+   "kaynak": "Kocaeli",
+   "title": "04.12.2026 Vali İlhami Aktaş, Darıca Abdülhamid Han Camii ve Külliyesi Vakfını Ziyaret Etti"
+  },
+  "https://kocaeli.gov.tr/vali-ilhami-aktas-ve-beraberindeki-heyet-sehit-hava-pilot-kd-ustegmen-halil-karabulutun-esini-ziyaret-etti": {
+   "first_seen": "2026-12-07T00:26:04+03:00",
+   "kaynak": "Kocaeli",
+   "title": "04.12.2026 Vali İlhami Aktaş ve Beraberindeki Heyet, Şehit Hava Pilot Kd. Üsteğmen Halil Karabulut’un Eşinin Ailesini Ziyaret Etti"
+  },
+  "https://kocaeli.gov.tr/vali-ilhami-aktastan-is-insani-yakup-yavuza-gecmis-olsun-ziyareti": {
+   "first_seen": "2026-12-07T00:26:04+03:00",
+   "kaynak": "Kocaeli",
+   "title": "04.12.2026 Vali İlhami Aktaş'tan İş İnsanı Yakup Yavuz'a Geçmiş Olsun Ziyareti"
+  },
+  "https://kocaeli.gov.tr/vali-ilhami-aktastan-izmit-mimar-sinan-anadolu-lisesine-ziyaret": {
+   "first_seen": "2026-12-07T00:26:04+03:00",
+   "kaynak": "Kocaeli",
+   "title": "04.12.2026 Vali İlhami Aktaş’tan İzmit Mimar Sinan Anadolu Lisesi’ne Ziyaret"
+  },
+  "https://kocaeli.gov.tr/vali-ilhami-aktastan-turkiye-muharip-gaziler-dernegi-darica-subesine-ziyaret": {
+   "first_seen": "2026-12-07T00:26:04+03:00",
+   "kaynak": "Kocaeli",
+   "title": "04.12.2026 Vali İlhami Aktaş'tan Türkiye Muharip Gaziler Derneği Darıca Şubesi’ne Ziyaret"
+  },
+  "https://sakarya.gov.tr/2026-yili-merkez-ve-tasra-teskilatinda-calistirilmak-uzere-4b-sozlesmeli-personel-alimina-iliskin-sozlu-sinav-duyurusu-merkezicerik": {
+   "first_seen": "2026-12-07T00:26:13+03:00",
+   "kaynak": "Sakarya",
+   "title": "2026 YILI MERKEZ VE TAŞRA TEŞKİLATINDA ÇALIŞTIRILMAK ÜZERE 4/B SÖZLEŞMELİ PERSONEL ALIMINA İLİŞKİN SÖZLÜ SINAV DUYURUSU"
+  },
+  "https://sakarya.gov.tr/bakanlik-merkez-ve-tasra-teskilati-personeli-gorevde-yukselme-ve-unvan-degisikligi-sinavlari-sinav-giris-belgesi-ile-ilgili-duyuru23-merkezicerik": {
+   "first_seen": "2026-12-07T00:26:13+03:00",
+   "kaynak": "Sakarya",
+   "title": "BAKANLIK MERKEZ VE TAŞRA TEŞKİLATI PERSONELİ GÖREVDE YÜKSELME VE ÜNVAN DEĞİŞİKLİĞİ SINAVLARI SINAV GİRİŞ BELGESİ İLE İLGİLİ DUYURU"
+  },
+  "https://sakarya.gov.tr/bitlis-merkez-koyleri-ve-ilcelere-bagli-koylerde-14610-km-bsk-yol-yapim-isi-ihale-ilani": {
+   "first_seen": "2026-12-07T00:26:13+03:00",
+   "kaynak": "Sakarya",
+   "title": "Bitlis Merkez Köyleri Ve İlçelere Bağlı Köylerde 146,10 Km Bsk Yol Yapım İşi İhale İlanı"
+  },
+  "https://sakarya.gov.tr/gorevde-yukselme-ve-unvan-degisikligi-yazili-sinavlarina-katilmaya-hak-kazanan-adaylarin-dikkatine-merkezicerik": {
+   "first_seen": "2026-12-07T00:26:13+03:00",
+   "kaynak": "Sakarya",
+   "title": "GÖREVDE YÜKSELME VE ÜNVAN DEĞİŞİKLİĞİ YAZILI SINAVLARINA KATILMAYA HAK KAZANAN ADAYLARIN DİKKATİNE"
+  },
+  "https://sakarya.gov.tr/icisleri-bakanligi-bakanlik-merkez-ve-tasra-teskilati-personeli-gorevde-yukselme-ve-unvan-degisikligi-sinav-duyurusu11-merkezicerik": {
+   "first_seen": "2026-12-07T00:26:13+03:00",
+   "kaynak": "Sakarya",
+   "title": "İçişleri Bakanlığı Bakanlık Merkez Ve Taşra Teşkilatı Personeli Görevde Yükselme Ve Ünvan Değişikliği Sınav Duyurusu"
+  },
+  "https://sakarya.gov.tr/kilis-merkez-ve-ilcelerine-bagli-koy-yollarina-bsk-sicak-asfalt-kaplama-yapim-isi-ihale-ilani": {
+   "first_seen": "2026-12-07T00:26:13+03:00",
+   "kaynak": "Sakarya",
+   "title": "Kilis Merkez ve İlçelerine Bağlı Köy Yollarına BSK Sıcak Asfalt Kaplama Yapım İşi İhale İlanı"
+  },
+  "https://sakarya.gov.tr/kocaeli-valiligi-yatirim-izleme-ve-koordinasyon-baskanligi-arac-satisi-ihale-ilani": {
+   "first_seen": "2026-12-07T00:26:13+03:00",
+   "kaynak": "Sakarya",
+   "title": "Kocaeli Valiliği Yatırım İzleme Ve Koordinasyon Başkanlığı Araç Satışı İhale İlanı"
+  },
+  "https://sakarya.gov.tr/kurban-bayrami-donusu-trafik-tedbirlerine-iliskin-duyuru": {
+   "first_seen": "2026-12-07T00:26:13+03:00",
+   "kaynak": "Sakarya",
+   "title": "Kurban Bayramı Dönüşü Trafik Tedbirlerine İlişkin Duyuru"
+  },
+  "https://sakarya.gov.tr/malatya-valiligi-yatirim-izleme-ve-koordinasyon-baskanligi-arac-satisi-ihale-ilani": {
+   "first_seen": "2026-12-07T00:26:13+03:00",
+   "kaynak": "Sakarya",
+   "title": "Malatya Valiliği Yatırım İzleme Ve Koordinasyon Başkanlığı Araç Satışı İhale İlanı"
+  },
+  "https://sakarya.gov.tr/orman-yanginlarina-karsi-kucuk-bir-izmarit-buyuk-bir-felaket-olmasin-projesi": {
+   "first_seen": "2026-12-07T00:26:13+03:00",
+   "kaynak": "Sakarya",
+   "title": "Orman Yangınlarına Karşı \"Küçük Bir İzmarit, Büyük Bir Felaket Olmasın\" Projesi Basın Bülteni"
+  },
+  "https://yalova.gov.tr/2026-yili-merkez-ve-tasra-teskilatinda-calistirilmak-uzere-4b-sozlesmeli-personel-alimina-iliskin-sozlu-sinav-duyurusu-merkezicerik": {
+   "first_seen": "2026-12-07T00:26:15+03:00",
+   "kaynak": "Yalova",
+   "title": "2026 YILI MERKEZ VE TAŞRA TEŞKİLATINDA ÇALIŞTIRILMAK ÜZERE 4/B SÖZLEŞMELİ PERSONEL ALIMINA İLİŞKİN SÖZLÜ SINAV DUYURUSU"
+  },
+  "https://yalova.gov.tr/bakanlik-merkez-ve-tasra-teskilati-personeli-gorevde-yukselme-ve-unvan-degisikligi-sinavlari-sinav-giris-belgesi-ile-ilgili-duyuru23-merkezicerik": {
+   "first_seen": "2026-12-07T00:26:15+03:00",
+   "kaynak": "Yalova",
+   "title": "BAKANLIK MERKEZ VE TAŞRA TEŞKİLATI PERSONELİ GÖREVDE YÜKSELME VE ÜNVAN DEĞİŞİKLİĞİ SINAVLARI SINAV GİRİŞ BELGESİ İLE İLGİLİ DUYURU"
+  },
+  "https://yalova.gov.tr/fahri-trafik-mufettislerine-yonetlik-kasim-ayi-toplantisi": {
+   "first_seen": "2026-12-07T00:26:15+03:00",
+   "kaynak": "Yalova",
+   "title": "Fahri Trafik Müfettişlerine Yönetlik KASIM Ayı Toplantısı"
+  },
+  "https://yalova.gov.tr/gorevde-yukselme-ve-unvan-degisikligi-yazili-sinavlarina-katilmaya-hak-kazanan-adaylarin-dikkatine-merkezicerik": {
+   "first_seen": "2026-12-07T00:26:15+03:00",
+   "kaynak": "Yalova",
+   "title": "GÖREVDE YÜKSELME VE ÜNVAN DEĞİŞİKLİĞİ YAZILI SINAVLARINA KATILMAYA HAK KAZANAN ADAYLARIN DİKKATİNE"
+  },
+  "https://yalova.gov.tr/il-umumi-hifzissihha-meclisi-karari-07": {
+   "first_seen": "2026-12-07T00:26:15+03:00",
+   "kaynak": "Yalova",
+   "title": "İL UMUMİ HIFZISSIHHA MECLİSİ KARARI 07"
+  },
+  "https://yalova.gov.tr/il-umumi-hifzissihha-meclisi-karari-08": {
+   "first_seen": "2026-12-07T00:26:15+03:00",
+   "kaynak": "Yalova",
+   "title": "İL UMUMİ HIFZISSIHHA MECLİSİ KARARI 08"
+  },
+  "https://yalova.gov.tr/il-umumi-hifzissihha-meclisi-karari-09": {
+   "first_seen": "2026-12-07T00:26:15+03:00",
+   "kaynak": "Yalova",
+   "title": "İL UMUMİ HIFZISSIHHA MECLİSİ KARARI 09"
+  },
+  "https://yalova.gov.tr/il-umumi-hifzissihha-meclisi-karari-10": {
+   "first_seen": "2026-12-07T00:26:15+03:00",
+   "kaynak": "Yalova",
+   "title": "İL UMUMİ HIFZISSIHHA MECLİSİ KARARI 10"
+  },
+  "https://yalova.gov.tr/tablet-basimkapsul-dolum-makinelerinin-takip-ve-kontrolu-genel-emir": {
+   "first_seen": "2026-12-07T00:26:15+03:00",
+   "kaynak": "Yalova",
+   "title": "Tablet Basım/Kapsül Dolum Makinelerinin Takip ve Kontrolü (Genel Emir)"
+  },
+  "https://yalova.gov.tr/taziye-mesaji": {
+   "first_seen": "2026-12-07T00:26:15+03:00",
+   "kaynak": "Yalova",
+   "title": "Mesai Arkadaşımız Nüvit DURAN’ın Annesi Ayşe Gülay ÖZTAMUR Vefat Etti"
+  }
+ }
 }
