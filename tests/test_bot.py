@@ -1,13 +1,23 @@
-"""Ağ gerektirmeyen birim testleri:  python -m unittest discover tests"""
+"""Ağ gerektirmeyen testler:  python -m unittest discover tests"""
+import os
+import random
 import sys
+import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from common import find_keywords, load_config, normalize  # noqa: E402
-from forecast import build_message, extract_day, score  # noqa: E402
-from watcher import parse_list  # noqa: E402
+import common  # noqa: E402
+import forecast  # noqa: E402
+import game  # noqa: E402
+import history  # noqa: E402
+import mgm  # noqa: E402
+import model  # noqa: E402
+import watcher  # noqa: E402
+from common import TZ, find_keywords, load_config, normalize, parse_day_count  # noqa: E402
 
 CFG = load_config()
 
@@ -33,70 +43,260 @@ def fake_weather(day="2026-12-07", snow=0.0, precip=0.0, tmin=5.0, tmax=10.0,
     }
 
 
-class TestNormalize(unittest.TestCase):
-    def test_turkish(self):
+class TempData(unittest.TestCase):
+    """Her test kendi geçici data/ klasöründe çalışsın."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        d = Path(self.tmp.name)
+        self.patches = [
+            mock.patch.object(history, "PATH", d / "history.csv"),
+            mock.patch.object(game, "STATE", d / "game.json"),
+            mock.patch.object(model, "MODEL_PATH", d / "model.json"),
+            mock.patch.object(watcher, "STATE_PATH", d / "seen.json"),
+            mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "x",
+                                         "TELEGRAM_CHAT_ID": "111,-100222"}),
+        ]
+        for p in self.patches:
+            p.start()
+        self.sent = []
+
+        def fake_tg(method, payload, timeout=30):
+            self.sent.append((method, payload))
+            if method == "sendPoll":
+                return {"poll": {"id": "P1"}, "chat": {"id": -100222}, "message_id": 55}
+            if method == "getUpdates":
+                return self.updates
+            return {"message_id": 1}
+        self.updates = []
+        for mod in (common, game, watcher):
+            p = mock.patch.object(mod, "tg", side_effect=fake_tg)
+            p.start()
+            self.patches.append(p)
+
+    def tearDown(self):
+        for p in self.patches:
+            p.stop()
+        self.tmp.cleanup()
+
+    def texts(self):
+        return [p.get("text", p.get("question", "")) for _, p in self.sent]
+
+
+class TestText(unittest.TestCase):
+    def test_normalize(self):
         self.assertEqual(normalize("EĞİTİM-ÖĞRETİME ARA"), "egitim ogretime ara")
-        self.assertEqual(normalize("Okullar TATİL"), "okullar tatil")
 
     def test_keywords(self):
         t = "Kar Yağışı Nedeniyle Eğitim-Öğretime 1 (Bir) Gün Ara Verilmiştir"
         self.assertEqual(find_keywords(t, ["öğretime ara", "eğitim öğretime ara"]),
                          ["öğretime ara", "eğitim öğretime ara"])
-        t2 = "İLİMİZDE EĞİTİME 2 (İKİ) GÜN ARA VERİLDİ"
-        self.assertTrue(find_keywords(t2, ["eğitime ara"]))
-        self.assertTrue(find_keywords("Okullar tatil edildi", ["okullar tatil"]))
-        # "eğitim" tek başına sadece tam kelime: "eğitime" ile eşleşmez
-        self.assertFalse(find_keywords("Eğitime ara", ["eğitim"]))
-        # alakasız: araç
+        self.assertTrue(find_keywords("İLİMİZDE EĞİTİME 2 (İKİ) GÜN ARA VERİLDİ", ["eğitime ara"]))
         self.assertFalse(find_keywords("Eğitim aracı teslim edildi", ["eğitime ara"]))
+        kw = CFG["valilik"]["guclu_ifadeler"] + CFG["valilik"]["sadece_baslik_ifadeleri"]
+        for t in ["İstanbul Kent Üniversitesi Eğitim Duyurusu",
+                  "04.12.2026 İzmit Halk Eğitim Müdürü Sadık İskender ve Beraberindeki Konuklar"]:
+            self.assertFalse(find_keywords(t, kw), t)
+
+    def test_day_count(self):
+        self.assertEqual(parse_day_count("Eğitime 2 (İki) Gün Ara Verilmiştir"), 2)
+        self.assertEqual(parse_day_count("eğitime 1 gün ara"), 1)
+        self.assertEqual(parse_day_count("Okullar tatil edildi"), 1)
 
 
 class TestForecast(unittest.TestCase):
-    def run_case(self, **kw):
-        w = extract_day(fake_weather(**kw), "2026-12-07", 0, 8)
-        pct, contrib = score(w, CFG)
-        return pct, w, contrib
+    def run_case(self, uyari=0, kis=False, **kw):
+        w = forecast.extract_day(fake_weather(**kw), "2026-12-07", 0, 8)
+        w["uyari_seviye"], w["uyari_kis"] = uyari, kis
+        return forecast.score(w, CFG)[0]
 
-    def test_clear_day_low(self):
-        pct, *_ = self.run_case()
-        self.assertEqual(pct, 0)
+    def test_scores(self):
+        self.assertEqual(self.run_case(), 0)
+        heavy = self.run_case(snow=12, precip=12, tmin=-4, tmax=0, night_temp=-4,
+                              night_precip=6, gust=50, uyari=2, kis=True)
+        self.assertGreaterEqual(heavy, 85)
+        mid = self.run_case(precip=4, tmin=-1, tmax=3, night_temp=-1, night_precip=3)
+        self.assertTrue(20 <= mid <= 55, mid)
+        self.assertGreater(self.run_case(uyari=2, kis=True), 10)
 
-    def test_heavy_snow_high(self):
-        pct, w, c = self.run_case(snow=12, precip=12, tmin=-4, tmax=0,
-                                  night_temp=-4, night_precip=6, gust=50)
-        self.assertGreaterEqual(pct, 80)
-        msg = build_message(w, pct, c, CFG, test=True)
-        self.assertIn("TEST", msg)
-        self.assertIn(f"%{pct}", msg)
+    def test_mgm_missing_renormalizes(self):
+        w = forecast.extract_day(fake_weather(snow=12), "2026-12-07", 0, 8)
+        w["uyari_seviye"] = None
+        self.assertEqual(forecast.score(w, CFG)[0], 50)  # 0.40 / 0.80
 
-    def test_freezing_rain_mid(self):
-        pct, *_ = self.run_case(precip=4, tmin=-1, tmax=3, night_temp=-1, night_precip=3)
-        self.assertTrue(25 <= pct <= 60, pct)
+
+class TestMGM(unittest.TestCase):
+    def test_parse_generic(self):
+        data = [
+            {"weather": {"yellow": ["kar"], "orange": ["ruzgar"]},
+             "towns": {"yellow": [94101, 94105], "orange": [93401]},
+             "begin": "2026-12-07T00:00:00", "end": "2026-12-07T23:59:00"},
+            {"weather": {"red": ["yagmur"]}, "towns": {"red": [90601]}},
+        ]
+        a = mgm.parse_alerts(data, 41, "Kocaeli")
+        self.assertEqual(len(a), 1)
+        self.assertEqual(a[0]["level"], 1)
+        self.assertEqual(a[0]["hazards"], ["kar"])
+        s = mgm.summarize(a)
+        self.assertTrue(s["winter"])
+        self.assertTrue(mgm.should_notify(a[0], CFG))
+
+    def test_parse_text_names(self):
+        data = {"alerts": [{"seviye": {"turuncu": {"iller": ["Kocaeli", "Sakarya"]}},
+                            "hadise": "Kuvvetli Rüzgar ve Fırtına"}]}
+        a = mgm.parse_alerts(data, 41, "Kocaeli")
+        self.assertEqual((a[0]["level"], a[0]["hazards"]), (2, ["rüzgar"]))
 
 
 class TestParser(unittest.TestCase):
-    HTML = """
-    <html><body>
+    HTML = """<html><body>
       <header><a href="/duyurular">Duyurular sayfası bağlantısı</a></header>
       <nav><a href="/vali-hakkinda-uzun-baslik">Valimiz hakkında uzun başlık</a></nav>
       <main>
-        <div class="list">
-          <a href="/egitime-ara-verilmistir"><img src="x.jpg"></a>
-          <a href="/egitime-ara-verilmistir">Kar Yağışı Nedeniyle Eğitime Ara Verilmiştir</a>
-          <a href="https://www.kocaeli.gov.tr/trafik-tedbirleri/">Trafik Tedbirleri Hakkında Duyuru</a>
-          <a href="https://baska-site.gov.tr/x">Başka sitedeki uzun bir başlık</a>
-          <a href="/duyurular?page=2">Sonraki sayfa uzun metin</a>
-          <a href="/dosya.jpg">Görsel dosyasına giden uzun başlık</a>
-        </div>
+        <a href="/egitime-ara-verilmistir"><img src="x.jpg"></a>
+        <a href="/egitime-ara-verilmistir">Kar Yağışı Nedeniyle Eğitime Ara Verilmiştir</a>
+        <a href="https://www.kocaeli.gov.tr/trafik-tedbirleri/">Trafik Tedbirleri Hakkında Duyuru</a>
+        <a href="https://baska-site.gov.tr/x">Başka sitedeki uzun bir başlık</a>
+        <a href="/duyurular?page=2">Sonraki sayfa uzun metin</a>
       </main>
       <footer><a href="/kvkk-aydinlatma-metni">KVKK aydınlatma metni linki</a></footer>
     </body></html>"""
 
     def test_parse(self):
-        items = parse_list(self.HTML, "https://www.kocaeli.gov.tr/duyurular", CFG["valilik"])
-        titles = sorted(i["title"] for i in items)
-        self.assertEqual(titles, ["Kar Yağışı Nedeniyle Eğitime Ara Verilmiştir",
-                                  "Trafik Tedbirleri Hakkında Duyuru"])
+        items = watcher.parse_list(self.HTML, "https://www.kocaeli.gov.tr/duyurular",
+                                   CFG["valilik"])
+        self.assertEqual(sorted(i["title"] for i in items),
+                         ["Kar Yağışı Nedeniyle Eğitime Ara Verilmiştir",
+                          "Trafik Tedbirleri Hakkında Duyuru"])
+
+
+def make_res(day="2026-12-07", pct=70):
+    w = forecast.extract_day(fake_weather(day=day, snow=8), day, 0, 8)
+    w.update({"uyari_seviye": 1, "uyari_kis": True, "uyari_hadise": "kar"})
+    return {"date": datetime.fromisoformat(day).date(), "w": w, "pct": pct, "contrib": {},
+            "model": None, "school_day": True}
+
+
+class TestGameFlow(TempData):
+    def test_full_evening(self):
+        res = make_res()
+        history.upsert(res)
+        game.on_forecast(res, CFG)
+        self.assertIn("sendPoll", [m for m, _ in self.sent])
+        self.assertIn("🤖 Bot: Evet (%70)", self.texts()[-1])
+
+        # iki arkadaş oy veriyor + /skor komutu
+        self.updates = [
+            {"update_id": 10, "poll_answer": {"poll_id": "P1", "option_ids": [0],
+                                              "user": {"id": 1, "first_name": "Ali"}}},
+            {"update_id": 11, "poll_answer": {"poll_id": "P1", "option_ids": [1],
+                                              "user": {"id": 2, "first_name": "Ece"}}},
+            {"update_id": 12, "message": {"message_id": 9, "text": "/id@kar_bot",
+                                          "chat": {"id": -100222}, "from": {"id": 1}}},
+        ]
+        game.handle_updates(CFG, lambda: "x")
+        st = game.load()
+        self.assertEqual(st["offset"], 13)
+        self.assertEqual(st["days"]["2026-12-07"]["answers"], {"1": 1, "2": 0})
+        self.assertIn("-100222", self.texts()[-1])
+
+        # 21:30'da valilik 2 günlük ara verdi
+        now = datetime(2026, 12, 6, 21, 30, tzinfo=TZ)
+        game.on_holiday_signal(CFG, 2, now, "Eğitime 2 Gün Ara")
+        st = game.load()
+        self.assertEqual(st["days"]["2026-12-07"]["sonuc"], 1)
+        self.assertEqual(st["tatil_bitis"], "2026-12-08")
+        self.assertIn("stopPoll", [m for m, _ in self.sent])
+        sonuc = self.texts()[-1]
+        self.assertIn("Ali", sonuc)
+        self.assertIn("🤖 Bot", sonuc)
+        self.assertNotIn("Ece", sonuc.split("Bilenler:")[1].split("\n")[0])
+        self.assertEqual(history.rows()[0]["etiket"], "1")
+
+        # ertesi akşam: 8 Aralık zaten tatil -> anket yok, etiket 1
+        self.sent.clear()
+        res2 = make_res("2026-12-08")
+        history.upsert(res2)
+        game.on_forecast(res2, CFG)
+        self.assertNotIn("sendPoll", [m for m, _ in self.sent])
+        self.assertEqual({r["tarih"]: r["etiket"] for r in history.rows()}["2026-12-08"], "1")
+
+        # puan tablosu
+        board = game.scoreboard(game.load())
+        self.assertIn("Ali — 1/1", board)
+        self.assertIn("Ece — 0/1", board)
+
+    def test_deadline_no_holiday(self):
+        res = make_res("2026-12-09", pct=20)
+        history.upsert(res)
+        game.on_forecast(res, CFG)
+        game.check_deadlines(CFG, datetime(2026, 12, 9, 9, 0, tzinfo=TZ))
+        self.assertIsNone(game.load()["days"]["2026-12-09"]["sonuc"])
+        game.check_deadlines(CFG, datetime(2026, 12, 9, 10, 5, tzinfo=TZ))
+        self.assertEqual(game.load()["days"]["2026-12-09"]["sonuc"], 0)
+        self.assertEqual(history.rows()[0]["etiket"], "0")
+
+    def test_admin_override(self):
+        res = make_res("2026-12-09", pct=20)
+        history.upsert(res)
+        game.on_forecast(res, CFG)
+        self.updates = [{"update_id": 1, "message": {"message_id": 3, "text": "/sonuc evet",
+                                                     "chat": {"id": 111}, "from": {"id": 999}}},
+                        {"update_id": 2, "message": {"message_id": 4, "text": "/sonuc evet",
+                                                     "chat": {"id": 111}, "from": {"id": 111}}}]
+        game.handle_updates(CFG, lambda: "x")
+        self.assertEqual(game.load()["days"]["2026-12-09"]["sonuc"], 1)
+        self.assertTrue(any("sadece admin" in t for t in self.texts()))
+
+
+class TestModel(TempData):
+    def test_train_and_predict(self):
+        random.seed(1)
+        for i in range(40):
+            snow = random.uniform(0, 15)
+            res = make_res(f"2026-12-{(i % 28) + 1:02d}" if i < 28 else f"2027-02-{i - 20:02d}")
+            res["w"]["snow_cm"] = snow
+            res["pct"] = int(min(100, snow * 6))
+            history.upsert(res)
+            history.set_label(res["date"].isoformat(), int(snow > 7))
+        rep = model.train(CFG)
+        self.assertEqual(rep["durum"], "tamam")
+        self.assertGreater(rep["isabet_model"], 0.8)
+        common.save_json(model.MODEL_PATH, rep)
+        w = dict(make_res()["w"], snow_cm=14)
+        self.assertGreater(model.predict(w)["pct"], 70)
+        self.assertIn("Model eğitildi", model.report(rep, False))
+
+    def test_not_enough(self):
+        self.assertEqual(model.train(CFG)["durum"], "yetersiz_veri")
+
+
+class TestWatcherFlow(TempData):
+    def test_sources(self):
+        pages = {"Kocaeli": [{"url": "https://www.kocaeli.gov.tr/eski", "title": "Eski duyuru başlığı uzun"}],
+                 "İstanbul": [{"url": "https://www.istanbul.gov.tr/eski", "title": "İstanbul eski duyuru"}]}
+        cfg = dict(CFG, valilik=dict(CFG["valilik"], kaynaklar=[
+            {"ad": "Kocaeli", "birincil": True, "sayfalar": ["k"]},
+            {"ad": "İstanbul", "sayfalar": ["i"]}]), mgm=dict(CFG["mgm"], aktif=False))
+        with mock.patch.object(watcher, "fetch_source",
+                               side_effect=lambda src, v: (list(pages[src["ad"]]), [])), \
+             mock.patch.object(watcher, "fetch_body",
+                               return_value="Yarın eğitime 1 (bir) gün ara verilmiştir"), \
+             mock.patch.object(watcher, "load_config", return_value=cfg), \
+             mock.patch.object(sys, "argv", ["w"]):
+            watcher.main()
+            self.assertEqual([m for m, _ in self.sent if m == "sendMessage"], [])
+            pages["İstanbul"].append({"url": "https://www.istanbul.gov.tr/yeni",
+                                      "title": "Kar Yağışı Nedeniyle Eğitime Ara Verilmiştir"})
+            pages["Kocaeli"].append({"url": "https://www.kocaeli.gov.tr/basin-12",
+                                     "title": "Basın Açıklaması (Kar Yağışı Hk.)"})
+            watcher.main()
+            msgs = self.texts()
+            self.assertTrue(any("Komşu il: İstanbul" in t for t in msgs))
+            self.assertTrue(any("Kocaeli Valiliğinden" in t for t in msgs))
+            n = len(self.sent)
+            watcher.main()
+            self.assertEqual(len([s for s in self.sent[n:] if s[0] == "sendMessage"]), 0)
 
 
 if __name__ == "__main__":

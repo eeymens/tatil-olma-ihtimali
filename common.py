@@ -1,20 +1,21 @@
-"""Ortak yardımcılar: config, Telegram, Türkçe metin normalizasyonu."""
+"""Ortak yardımcılar: config, zaman, HTTP, Telegram, durum dosyaları, Türkçe eşleştirme."""
 import json
 import logging
 import os
 import re
 import time
+from datetime import date, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import requests
 
 ROOT = Path(__file__).resolve().parent
+DATA = ROOT / "data"
 CONFIG_PATH = ROOT / "config.json"
+TZ = ZoneInfo("Europe/Istanbul")
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s %(levelname)s %(message)s",
-)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("kar-tatili")
 
 USER_AGENT = (
@@ -22,31 +23,77 @@ USER_AGENT = (
     "(KHTML, like Gecko) Chrome/124.0 Safari/537.36 kar-tatili-bot"
 )
 
+GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
+AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz",
+         "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+
 
 def load_config() -> dict:
     with open(CONFIG_PATH, encoding="utf-8") as f:
         return json.load(f)
 
 
-# --- Türkçe normalizasyon -------------------------------------------------
+# --- zaman / takvim -------------------------------------------------------
+def now_tr() -> datetime:
+    return datetime.now(TZ)
+
+
+def parse_date(s: str) -> date:
+    return date.fromisoformat(s)
+
+
+def tarih_str(d: date) -> str:
+    return f"{d.day} {AYLAR[d.month - 1]} {GUNLER[d.weekday()]}"
+
+
+def is_school_day(d: date, cfg: dict) -> bool:
+    """Hafta içi, sezon ayında ve config'teki okul-yok aralıklarının dışında mı?"""
+    t = cfg["takvim"]
+    if d.weekday() >= 5 or d.month not in t["sezon_aylari"]:
+        return False
+    for bas, bit in t["okul_yok_araliklari"]:
+        if parse_date(bas) <= d <= parse_date(bit):
+            return False
+    return True
+
+
+def next_school_day(d: date, cfg: dict, include: bool = False) -> date:
+    cur = d if include else d + timedelta(days=1)
+    for _ in range(60):
+        if is_school_day(cur, cfg):
+            return cur
+        cur += timedelta(days=1)
+    return cur
+
+
+# --- JSON durum dosyaları -------------------------------------------------
+def load_json(path: Path, default):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return default
+
+
+def save_json(path: Path, obj) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1, sort_keys=True)
+        f.write("\n")
+
+
+# --- Türkçe normalizasyon ve ifade eşleştirme ------------------------------
 _TR_LOWER = str.maketrans({"I": "ı", "İ": "i"})
 _ASCII_FOLD = str.maketrans("ığüşöçâîû", "igusocaiu")
+_WORD_RE = re.compile(r"[a-z0-9]+")
+MAX_GAP = 4  # ifade kelimeleri arasına en fazla kaç kelime girebilir
 
 
 def normalize(text: str) -> str:
-    """Türkçe-duyarlı küçük harf + aksan katlama + boşluk/tire sadeleştirme.
-
-    "EĞİTİM-ÖĞRETİME ARA" ve "egitim ogretime ara" aynı sonucu verir.
-    """
-    t = text.translate(_TR_LOWER).lower()
-    t = t.replace("i̇", "i")  # combining dot artığı
-    t = t.translate(_ASCII_FOLD)
-    t = t.replace("-", " ").replace(" ", " ")
+    """Türkçe-duyarlı küçük harf + aksan katlama. "EĞİTİM-ÖĞRETİME" -> "egitim ogretime"."""
+    t = text.translate(_TR_LOWER).lower().replace("i̇", "i")
+    t = t.translate(_ASCII_FOLD).replace("-", " ").replace(" ", " ")
     return " ".join(t.split())
-
-
-_WORD_RE = re.compile(r"[a-z0-9]+")
-MAX_GAP = 4  # ifade kelimeleri arasına en fazla kaç kelime girebilir
 
 
 def _tokens(text: str) -> list[str]:
@@ -80,49 +127,92 @@ def find_keywords(text: str, keywords: list[str]) -> list[str]:
     return [k for k in keywords if _phrase_in(words, _tokens(k))]
 
 
+_GUN_RE = re.compile(r"\b(\d{1,2})\s*(?:\(\s*[a-z]+\s*\)\s*)?gun\b")
+
+
+def parse_day_count(text: str) -> int:
+    """"Eğitime 2 (İki) Gün Ara" -> 2. Bulamazsa 1."""
+    m = _GUN_RE.search(normalize(text))
+    if not m:
+        return 1
+    return max(1, min(7, int(m.group(1))))
+
+
 # --- HTTP -----------------------------------------------------------------
-def http_get(url: str, timeout: float = 20, retries: int = 2, **kw) -> requests.Response:
+def http_get(url: str, timeout: float = 20, retries: int = 2, headers=None, **kw):
     last_exc = None
+    h = {"User-Agent": USER_AGENT, **(headers or {})}
     for attempt in range(retries + 1):
         try:
-            r = requests.get(
-                url, timeout=timeout, headers={"User-Agent": USER_AGENT}, **kw
-            )
+            r = requests.get(url, timeout=timeout, headers=h, **kw)
             r.raise_for_status()
             return r
         except requests.RequestException as e:
             last_exc = e
             log.warning("GET %s başarısız (deneme %d): %s", url, attempt + 1, e)
-            time.sleep(2 * (attempt + 1))
+            if attempt < retries:
+                time.sleep(2 * (attempt + 1))
     raise last_exc
 
 
 # --- Telegram -------------------------------------------------------------
 def html_escape(s: str) -> str:
-    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def chat_ids() -> list[str]:
+    raw = os.environ.get("TELEGRAM_CHAT_ID", "")
+    return [c.strip() for c in raw.split(",") if c.strip()]
+
+
+def game_chat_id() -> str | None:
+    """Oyun anketinin gideceği chat: ilk grup/kanal ID'si (eksiyle başlayan), yoksa ilki."""
+    ids = chat_ids()
+    groups = [c for c in ids if c.startswith("-") or c.startswith("@")]
+    return (groups or ids or [None])[0]
+
+
+def admin_id() -> str | None:
+    env = os.environ.get("TELEGRAM_ADMIN_ID", "").strip()
+    if env:
+        return env
+    privates = [c for c in chat_ids() if c.lstrip().isdigit()]
+    return privates[0] if privates else None
+
+
+def tg(method: str, payload: dict, timeout: float = 30) -> dict | None:
+    """Telegram Bot API çağrısı. Hata olursa loglar ve None döner (çökmez)."""
+    token = os.environ.get("TELEGRAM_BOT_TOKEN")
+    if not token:
+        log.error("TELEGRAM_BOT_TOKEN yok. %s: %s", method, str(payload)[:500])
+        return None
+    try:
+        r = requests.post(f"https://api.telegram.org/bot{token}/{method}",
+                          json=payload, timeout=timeout)
+        data = r.json()
+        if not data.get("ok"):
+            log.error("Telegram %s hatası: %s", method, str(data)[:300])
+            return None
+        return data.get("result")
+    except (requests.RequestException, ValueError) as e:
+        log.error("Telegram %s ulaşılamadı: %s", method, e)
+        return None
+
+
+def send_message(chat_id, text: str, reply_to: int | None = None) -> dict | None:
+    payload = {"chat_id": chat_id, "text": text, "parse_mode": "HTML",
+               "disable_web_page_preview": True}
+    if reply_to:
+        payload["reply_parameters"] = {"message_id": reply_to,
+                                       "allow_sending_without_reply": True}
+    return tg("sendMessage", payload)
 
 
 def send_telegram(text: str) -> bool:
-    token = os.environ.get("TELEGRAM_BOT_TOKEN")
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID")
-    if not token or not chat_id:
-        log.error("TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID tanımlı değil. Mesaj:\n%s", text)
+    """Tüm chat'lere gönderir. En az biri başarılıysa True."""
+    ids = chat_ids()
+    if not ids:
+        log.error("TELEGRAM_CHAT_ID tanımlı değil. Mesaj:\n%s", text)
         return False
-    try:
-        r = requests.post(
-            f"https://api.telegram.org/bot{token}/sendMessage",
-            json={
-                "chat_id": chat_id,
-                "text": text,
-                "parse_mode": "HTML",
-                "disable_web_page_preview": True,
-            },
-            timeout=20,
-        )
-        if not r.ok:
-            log.error("Telegram hatası %s: %s", r.status_code, r.text[:300])
-            return False
-        return True
-    except requests.RequestException as e:
-        log.error("Telegram'a ulaşılamadı: %s", e)
-        return False
+    results = [send_message(c, text) is not None for c in ids]
+    return any(results)

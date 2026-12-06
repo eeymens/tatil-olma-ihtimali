@@ -1,128 +1,165 @@
 # ❄️ Kocaeli Kar Tatili Botu
 
-İki iş yapan küçük bir Telegram botu, tamamen GitHub Actions üzerinde çalışır:
+Tamamen GitHub Actions üzerinde çalışan bir Telegram botu:
 
-1. **Akşam tahmini**: Her gün 20:00'de (Türkiye saati) Open-Meteo'dan İzmit için yarının verisini çeker, bir **"tatil ihtimali %"** hesaplar ve kısa bir özet yollar.
-2. **Valilik takibi**: 15 dakikada bir `kocaeli.gov.tr` duyuru ve haber listelerine bakar. Eğitime ara verildiğine dair **yeni** bir duyuru çıkarsa hemen başlığı ve linki yollar.
+| Ne | Ne zaman | Ne yapar |
+|---|---|---|
+| **Akşam tahmini** | Her gün 20:00 | Open-Meteo + MGM uyarısıyla yarının **tatil ihtimali %**'sini hesaplar ve gruba **"Yarın tatil mi?"** anketi açar |
+| **Valilik takibi** | 15 dakikada bir | Kocaeli Valiliğinin yeni tatil duyurusunu anında bildirir. Ayrıca **İstanbul, Sakarya, Yalova ve Bursa**'yı erken uyarı için takip eder |
+| **MGM uyarıları** | 15 dakikada bir | Kocaeli için MGM'nin sarı, turuncu ve kırmızı uyarılarını bildirir |
+| **Tahmin oyunu** | Sürekli | Anket cevaplarını toplar. Valilik kararı gelince kimin bildiğini ve puan tablosunu açıklar |
+| **Öğrenen model** | Her pazar | Biriken verilerle lojistik regresyon eğitir. Model kurallardan isabetli çıkarsa oyunda botun yerine model oynar |
 
 ```
-.
-├── forecast.py                  # akşam tahmini
-├── watcher.py                   # valilik takibi
-├── common.py                    # Telegram, HTTP, Türkçe metin eşleştirme
-├── config.json                  # eşikler, ağırlıklar, anahtar kelimeler, sayfalar
-├── data/seen.json               # görülen duyurular (Actions commit'ler)
-├── tests/test_bot.py            # ağ gerektirmeyen testler
-└── .github/workflows/
-    ├── aksam-tahmini.yml
-    └── valilik-takibi.yml
+forecast.py   akşam tahmini (Open-Meteo + MGM → skor, kayıt, anket)
+watcher.py    15 dk takip (valilikler, MGM, Telegram komutları, oyun sonuçları)
+mgm.py        MGM MeteoUYARI parser
+game.py       anket oyunu, sonuçlar, puan tablosu
+history.py    data/history.csv (model verisi)
+model.py      lojistik regresyon (bağımlılıksız)
+common.py     Telegram, HTTP, Türkçe metin eşleştirme, takvim
+config.json   bütün eşikler, ağırlıklar, kaynaklar, okul takvimi
+data/         botun durumu (Actions commit'ler): seen.json, game.json, history.csv, model.json
 ```
 
 ---
 
-## Kurulum (adım adım)
+## Kurulum
 
-### 1. BotFather'dan bot oluştur
+### 1. Bot oluştur (BotFather)
 
-1. Telegram'da **@BotFather**'ı aç (mavi tikli olan).
-2. `/newbot` yaz.
-3. Bota bir isim ver (ör. `Kar Tatili Kocaeli`).
-4. Sonu `bot` ile biten bir kullanıcı adı ver (ör. `kocaeli_kar_tatili_bot`).
-5. BotFather sana şuna benzer bir **token** verir:
-   `7412345678:AAH...uzun...metin`
-   Bunu kopyala ve kimseyle paylaşma. Bu senin `TELEGRAM_BOT_TOKEN` değerin.
+1. Telegram'da **@BotFather**'ı aç, `/newbot` yaz.
+2. Bota bir isim ve sonu `bot` ile biten bir kullanıcı adı ver.
+3. Verdiği **token**'ı sakla: `TELEGRAM_BOT_TOKEN`.
 
-### 2. Chat ID'ni al
+### 2. Grubu hazırla
 
-1. Yeni oluşturduğun botu Telegram'da aç ve **Start**'a bas (ya da herhangi bir mesaj yaz, ör. `merhaba`). Bunu yapmazsan bot sana mesaj atamaz.
-2. Tarayıcıda şu adresi aç (`<TOKEN>` yerine kendi token'ını koy):
-   ```
-   https://api.telegram.org/bot<TOKEN>/getUpdates
-   ```
-3. Çıkan JSON'da `"chat":{"id":123456789, ...}` kısmını bul. Bu sayı senin `TELEGRAM_CHAT_ID` değerin.
-   - Sonuç `{"ok":true,"result":[]}` ise bota bir mesaj daha atıp sayfayı yenile.
-   - Bildirimleri bir **gruba** göndermek istersen botu gruba ekle, grupta bir mesaj yaz, aynı adresi yenile. Grup ID'si eksi ile başlar (ör. `-1001234567890`).
+Oyun için bir **grup** lazım. Kanalda anketler anonim olmak zorunda olduğu için kimin ne oyladığı görülemez, oyun çalışmaz.
 
-### 3. Repoyu GitHub'a gönder
+1. Bir Telegram grubu kur, arkadaşlarını ve botu ekle.
+2. Grupta `/id` yaz. Bot 15 dakika içinde grubun ID'siyle cevap verir (eksiyle başlar, ör. `-1001234567890`).
+   - Bot henüz kurulmadıysa: grupta `@botunun_adı merhaba` yaz ve `https://api.telegram.org/bot<TOKEN>/getUpdates` adresinde `"chat":{"id":-100...` satırını bul.
+3. Kendi ID'ni de not et. Bota özelden `/id` yazarak ya da @userinfobot'tan alabilirsin.
 
-Repoyu **public** yapmanı öneririm. Valilik takibi ayda yaklaşık 2.900 kez çalışıyor. Public repolarda Actions ücretsiz ve sınırsız, private repolarda ise ücretsiz kota ayda 2.000 dakika ve bu kota yetmez (her çalışma en az 1 dakika sayılıyor). Repoda gizli bir şey yok, token'lar Secrets'ta duruyor.
+### 3. Secrets
 
-### 4. Secrets ekle
+Repo → **Settings → Secrets and variables → Actions → New repository secret**
 
-Repo sayfasında:
-**Settings → Secrets and variables → Actions → New repository secret**
+| Name | Değer | Zorunlu mu |
+|---|---|---|
+| `TELEGRAM_BOT_TOKEN` | BotFather'dan aldığın token | ✅ |
+| `TELEGRAM_CHAT_ID` | Bildirimlerin gideceği chat'ler, **virgülle**: `7474115010,-1001234567890` | ✅ |
+| `TELEGRAM_ADMIN_ID` | Senin kişisel ID'n. Hata uyarıları, model raporları ve `/sonuc` komutu için | İsteğe bağlı |
 
-| Name | Secret |
+- Bildirimler listedeki **her** chat'e gider. Oyun anketi ise sadece listedeki **ilk gruba** (eksiyle başlayan ID) gider.
+- `TELEGRAM_ADMIN_ID` boş bırakılırsa listedeki ilk kişisel ID (eksisiz olan) admin sayılır.
+
+### 4. Ayarlar
+
+- **Settings → Actions → General → Workflow permissions → Read and write permissions → Save**
+- Repoyu **public** yap. Takip ayda yaklaşık 2.900 kez çalışıyor, private repoların ücretsiz kotası ayda 2.000 dakika ve bu kota yetmez.
+
+### 5. Test
+
+**Actions** sekmesinden her workflow'u `test` kutusu işaretli olarak çalıştır:
+
+| Workflow | Test modunda ne olur |
 |---|---|
-| `TELEGRAM_BOT_TOKEN` | BotFather'dan aldığın token |
-| `TELEGRAM_CHAT_ID` | getUpdates'ten aldığın sayı |
+| Akşam tahmini | `🧪 TEST` etiketli tahmin ve gruba örnek bir anket. Hiçbir şey kaydedilmez |
+| Valilik takibi | Her valilikten kaç duyuru bulduğunu, MGM'den dönen ham yanıtın başını ve oyun chat'ini raporlar |
+| Model eğitimi | Eldeki veriyle eğitim dener, raporu sana özelden atar |
 
-### 5. Actions'ın yazma iznini kontrol et
-
-Valilik takibi `data/seen.json` dosyasını commit'liyor. Workflow bunun için `contents: write` izni istiyor, ama bazı hesaplarda bu genel ayarla kısıtlanmış olabiliyor:
-**Settings → Actions → General → Workflow permissions → "Read and write permissions"** seçili olsun, **Save**.
-
-### 6. İlk testi çalıştır
-
-1. Repoda **Actions** sekmesine gir. Workflow'lar kapalıysa "I understand my workflows, go ahead and enable them" butonuna bas.
-2. Soldan **Akşam tahmini** → **Run workflow** → `test` kutusu işaretli kalsın → **Run workflow**.
-   Birkaç saniye içinde Telegram'a `🧪 TEST` etiketli, yarının gerçek verisiyle bir mesaj gelmeli.
-3. Soldan **Valilik takibi** → **Run workflow** → `test` işaretli → **Run workflow**.
-   Telegram'a şu rapor gelir: sitede kaç duyuru bulundu, ilk 5 başlık, başlıkta eşleşme olup olmadığı ve varsa hatalar. **Bu rapora mutlaka bak.** Başlıklar gerçek duyuru başlıklarıysa parser doğru çalışıyor demektir. Menü linkleri gibi alakasız şeyler görürsen `config.json` → `haric_yollar` listesine onların yolunu ekle.
-
-Test modu `seen.json`'a dokunmaz ve commit atmaz.
-
-### 7. Gerisi otomatik
-
-- Valilik takibinin **ilk gerçek çalışması**, sitede o an duran duyuruları sessizce "görüldü" olarak kaydeder. Böylece eski duyurular için bildirim yağmaz. Bu turdan sonra yalnızca yeni duyurular bildirilir.
-- Akşam tahmini her gün 20:00'de gelir.
+Test modları `data/` klasörüne dokunmaz.
 
 ---
 
-## Tatil ihtimali nasıl hesaplanıyor?
+## Telegram komutları
 
-Her bileşen 0 ile 1 arasında bir puan alır ("başlangıç" eşiğinde 0, "tam" eşiğinde 1, arada doğrusal). Sonra ağırlıklı ortalaması alınır:
+| Komut | Ne yapar |
+|---|---|
+| `/ihtimal` | Yarının güncel tatil ihtimali |
+| `/skor` | Tahmin oyunu puan tablosu |
+| `/id` | Bu sohbetin chat ID'si |
+| `/sonuc evet` veya `/sonuc hayir` | Sonucu elle düzeltir, isteğe bağlı tarih alır: `/sonuc evet 2026-12-07` (**sadece admin**) |
 
-| Bileşen | Veri | Varsayılan ağırlık | 0 → 1 aralığı |
-|---|---|---|---|
-| `kar` | Yarının toplam kar yağışı | 0.45 | 0.5 cm → 10 cm |
-| `buzlanma` | Gece 00–08 arasında, sıcaklık ≤ 0.5°C olan saatlerde düşen yağış | 0.25 | 0.2 mm → 3 mm |
-| `don` | Gece 00–08 minimum sıcaklık | 0.15 | +2°C → −5°C |
-| `ruzgar` | Gece 00–08 en yüksek rüzgar hamlesi | 0.10 | 40 → 80 km/s |
-| `yagis` | Yarının toplam yağışı (sağanak tatilleri için) | 0.05 | 10 → 40 mm |
+Botun sunucusu yok, komutları 15 dakikada bir okuyor. Bu yüzden cevap **en geç 15 dakika** içinde gelir.
 
-Hepsi `config.json` → `tahmin` altında duruyor, istediğin gibi değiştirebilirsin. Ağırlıkların toplamının 1 olması gerekmiyor, kod normalize ediyor. Gece saat aralığını da (`gece_baslangic_saat`, `gece_bitis_saat`) oradan değiştirebilirsin.
+---
 
-Bu bir tahmin modeli değil, kaba bir sezgisel puan. Birkaç kar dönemi boyunca bot "%40" deyip tatil olan ya da "%80" deyip olmayan günleri not alırsan, eşikleri ona göre ayarlayabilirsin.
+## Nasıl çalışıyor?
 
-## Valilik takibi nasıl çalışıyor?
+### Tatil ihtimali (kural tabanlı)
 
-- `config.json` → `valilik.sayfalar` içindeki liste sayfaları (`/duyurular`, `/haberler`) çekilir.
-- Parser bilerek **tek bir CSS sınıfına bağlı değil**. `header`, `nav`, `footer` ve menüler atılır. Kalan içerikte `kocaeli.gov.tr`'ye giden ve en az 15 karakterlik metni olan her link bir duyuru sayılır. Böylece site teması değişse bile büyük ihtimalle çalışmaya devam eder.
-- Eşleştirme Türkçe karakterlere duyarsızdır ve kelimeler arasında boşluk tanır. Yani `"eğitime ara"` ifadesi, **"EĞİTİME 1 (BİR) GÜN ARA VERİLMİŞTİR"** başlığını da yakalar.
-  - `guclu_ifadeler`: hem başlıkta hem de duyurunun metninde aranır.
-  - `sadece_baslik_ifadeleri` (varsayılan: `tatil`, `ara verildi`, `idari izin` vb.): yalnızca başlıkta aranır. Bunlar metinde de aranırsa alakasız haberlerde de eşleşir. Tek başına "eğitim" bilerek listede yok, çünkü "Halk Eğitim", "uzaktan eğitim" gibi başlıklarda sürekli yanlış alarm veriyordu.
-- Başlığı eşleşmeyen yeni bir duyurunun detay sayfası açılır ve metni de taranır, çünkü valilik çoğu zaman sadece "Basın Açıklaması" diye başlık atıyor.
-- Hata durumu: Sayfa çekilemezse ya da hiç link çıkmazsa bot çökmez, durumu loglar. **Art arda 5** başarısız çalışmada sana tek bir uyarı yollar. Site düzelince de "tekrar çalışıyor" mesajı gelir.
-- Telegram'a mesaj gönderilemezse duyuru "görüldü" olarak işaretlenmez, bir sonraki turda tekrar denenir.
+Her bileşen 0 ile 1 arasında bir puan alır. Puan "başlangıç" eşiğinde 0, "tam" eşiğinde 1, arada doğrusal artar. Sonra ağırlıklı ortalaması alınır:
+
+| Bileşen | Veri | Ağırlık |
+|---|---|---|
+| `kar` | Yarının toplam karı (0.5 → 10 cm) | 0.40 |
+| `buzlanma` | Gece 00–08 arası, sıcaklık ≤ 0.5°C iken düşen yağış (0.2 → 3 mm) | 0.20 |
+| `uyari` | Yarın için MGM uyarısı: sarı 0.4, turuncu 0.8, kırmızı 1.0. Kış hadisesi değilse (rüzgar, yağmur vb.) ×0.6 | 0.20 |
+| `don` | Gece minimum sıcaklığı (+2 → −5°C) | 0.10 |
+| `ruzgar` | Gece en yüksek rüzgar hamlesi (40 → 80 km/s) | 0.05 |
+| `yagis` | Toplam yağış, sağanak tatilleri için (10 → 40 mm) | 0.05 |
+
+MGM'ye ulaşılamazsa `uyari` bileşeni hesaptan çıkarılır ve kalan ağırlıklar yeniden ölçeklenir. Hepsi `config.json` → `tahmin` altında.
+
+### Tahmin oyunu
+
+1. 20:00'de gruba anket gelir: *"Yarın okullar tatil mi? 🤖 Bot: Evet (%65)"*
+2. Kocaeli Valiliği "eğitime ara", "okullar tatil" gibi bir duyuru yayınlarsa (`tatil_sinyali_ifadeleri`) o gün **tatil** sayılır. Anket kapanır ve bilenler ile puan tablosu açıklanır.
+   - Duyuruda "2 (İki) Gün" gibi bir süre geçiyorsa sonraki okul günleri de tatil sayılır, o akşamlar anket açılmaz.
+3. O okul günü saat **10:00**'a kadar duyuru gelmezse gün **okul var** olarak kapanır.
+4. Yanlış sonuçlanan bir gün olursa (ör. sadece taşımalı eğitime ara verildiyse) admin `/sonuc` ile düzeltir. Puanlar otomatik yeniden hesaplanır.
+
+Hafta sonları, ara tatiller ve sezon dışı aylarda anket açılmaz. Okul takvimi `config.json` → `takvim` altında, 2026-27 MEB takvimi girili. Yeni yılda güncellemen gerekir.
+
+Bilinmesi gereken bir sınırlama: Telegram oyların ne zaman verildiğini bildirmiyor. Duyuru sitede çıktıktan sonra bot onu en geç 15 dakika içinde fark ediyor, bu arada verilen oylar da sayılabilir.
+
+### Öğrenen model
+
+- Her okul günü akşam tahmininin bütün girdileri `data/history.csv`'ye yazılır. Gerçekleşen sonuç da oyunla aynı mekanizmayla `etiket` sütununa işlenir.
+- Her pazar `model.py` lojistik regresyon eğitir. Kural tabanlı skorla karşılaştırmak için leave-one-out yöntemiyle isabet ve Brier skoru hesaplar.
+- En az 20 etiketli gün ve en az 3 tatil günü birikince eğitim başlar. Model kurallardan iyiyse akşam mesajında *"🤖 Öğrenen model: %X"* satırı çıkar ve oyunda bot modelin tahminini oynar.
+- `history.csv` elle düzenlenebilir. Geçmiş kışlardan bildiğin günleri ekleyerek modeli hızlandırabilirsin.
+
+### Valilik takibi
+
+- Parser bilerek tek bir CSS sınıfına bağlı değil. `header`, `nav` ve `footer` atılır, kalan içerikte aynı siteye giden ve başlık uzunluğunda metni olan her link duyuru sayılır. Bütün valilik siteleri aynı altyapıyı kullandığı için komşu illerde de aynı parser çalışır.
+- Eşleşme Türkçe karakterlere duyarsız ve kelimeler arasında boşluk tanıyor: `"eğitime ara"` ifadesi **"EĞİTİME 1 (BİR) GÜN ARA VERİLMİŞTİR"** başlığını da yakalar.
+  - `guclu_ifadeler`: başlıkta ve duyuru metninde aranır.
+  - `tatil_sinyali_ifadeleri` (`eğitime ara`, `okullar tatil` vb.): oyunda günü "tatil" yapan, daha dar liste. "Yüz yüze eğitime başlanacak" gibi duyurular bildirim olarak gelir ama sonucu etkilemez.
+  - `sadece_baslik_ifadeleri` (`tatil`, `ara verildi`, `idari izin` vb.): sadece başlıkta aranır. Tek başına "eğitim" bilerek listede yok, çünkü "Halk Eğitim", "uzaktan eğitim" gibi başlıklarda yanlış alarm veriyordu.
+- Her kaynağın ilk çalışmasında mevcut duyurular sessizce kaydedilir. Sonrasında yalnızca yeni duyurular bildirilir.
+- Bir kaynak art arda 5 kez başarısız olursa admin'e tek bir uyarı gider. Kaynak düzelince "tekrar çalışıyor" mesajı gelir.
+- Komşu il eklemek için `config.json` → `valilik.kaynaklar` listesine `{"ad": "Düzce", "sayfalar": ["https://www.duzce.gov.tr/duyurular"]}` ekle.
+
+### MGM uyarıları
+
+MGM'nin MeteoUYARI haritasını besleyen servis (`servis.mgm.gov.tr`) **resmi olarak belgelenmemiş**. Bu yüzden parser şemaya bağlı yazıldı: JSON'da Kocaeli'yi işaret eden değerleri arar (il/ilçe kodları `941xx` ya da "Kocaeli" metni) ve bunların altında durduğu renk anahtarından seviyeyi çıkarır. Bu, botun en az doğrulanmış parçası:
+
+- **Valilik takibi testindeki "MGM" satırına bak.** Hata görürsen ya da hiç uyarı yokken ham yanıt boş liste değilse raporu paylaş, parser ona göre ayarlanır.
+- Servise ulaşılamazsa bot çökmez: tahmin bu bileşen olmadan hesaplanır ve 8 başarısız denemeden sonra admin'e tek bir uyarı gider.
+- Bildirim eşikleri: kış hadiseleri (kar, buzlanma, soğuk, çığ) için **sarı ve üstü**, diğer hadiseler için **turuncu ve üstü**. Ayarı `config.json` → `mgm` altında.
+
+---
 
 ## Bilinmesi gerekenler
 
-- **GitHub'ın zamanlanmış çalışmaları dakikası dakikasına değildir.** Yoğun saatlerde 5–20 dakika gecikebilir. Valilik duyurusu genelde akşam 21–23 arası geldiği için pratikte yeterli.
-- **60 gün kuralı:** Repoda 60 gün hiç aktivite olmazsa GitHub zamanlanmış workflow'ları otomatik kapatır. Yaz tatilinde kapanırsa kış başında Actions sekmesinden tekrar aç.
-- **gov.tr erişimi:** Bazı devlet siteleri yurt dışı IP'lerini zaman zaman yavaşlatıyor ya da engelliyor. GitHub sunucuları da yurt dışında. Test raporunda sürekli timeout ya da 403 görürsen sebebi bu, 5 hata uyarısı da bunu haber verir.
-- X/Twitter kazınmıyor. Sadece valiliğin resmi sitesine bakılıyor.
+- GitHub'ın zamanlanmış çalışmaları dakikası dakikasına değildir, 5–20 dakika gecikebilir.
+- Repoda 60 gün hiç aktivite olmazsa GitHub zamanlanmış workflow'ları kapatır. Yaz tatilinde kapanırsa kış başında Actions sekmesinden tekrar aç.
+- Bazı devlet siteleri yurt dışı IP'lerini zaman zaman yavaşlatıyor ya da engelliyor. GitHub sunucuları da yurt dışında. Kalıcı bir sorun olursa hata uyarısı seni haberdar eder.
+- X/Twitter kazınmıyor.
 
 ## Yerelde çalıştırma
 
 ```bash
 pip install -r requirements.txt
-python -m unittest discover tests        # ağ gerektirmez
+python -m unittest discover tests        # ağ gerektirmez (14 test)
 
-export TELEGRAM_BOT_TOKEN=...
-export TELEGRAM_CHAT_ID=...
+export TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=...
 python forecast.py --test
 python watcher.py --test
+python model.py --test
 ```
 
-Hava verisi: [Open-Meteo](https://open-meteo.com) (API key gerektirmez, CC BY 4.0).
+Hava verisi: [Open-Meteo](https://open-meteo.com) (CC BY 4.0). Uyarılar: [MGM MeteoUYARI](https://www.mgm.gov.tr/meteouyari/).

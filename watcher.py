@@ -1,57 +1,68 @@
-"""Valilik duyuru takibi.
-
-kocaeli.gov.tr duyuru/haber listelerini çeker, eğitimle ilgili YENİ bir duyuru
-görürse Telegram'a başlık + link yollar. Görülenler data/seen.json'da tutulur.
+"""15 dakikalık takip: valilik duyuruları (Kocaeli + komşu iller), MGM uyarıları,
+Telegram komutları/anket cevapları ve oyun sonuçları.
 
 Parser bilerek tek bir CSS sınıfına bağlı DEĞİL: header/nav/footer atılıp
 kalan içerikteki, aynı alan adına giden ve başlık uzunluğunda metni olan
-linkler duyuru sayılır. Böylece site teması değişse de büyük ihtimalle çalışır.
+linkler duyuru sayılır. Tüm valilik siteleri aynı altyapıyı kullandığı için
+komşu illerde de aynı parser çalışır.
 
 Kullanım:
     python watcher.py           # normal
     python watcher.py --test    # durumu değiştirmeden ne bulduğunu Telegram'a raporlar
 """
 import argparse
-import json
 import sys
-from datetime import datetime, timezone
-from pathlib import Path
+from datetime import timedelta
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
 from bs4 import BeautifulSoup
 
-from common import (ROOT, find_keywords, html_escape, http_get, load_config, log,
-                    send_telegram)
+import game
+import mgm
+from common import (DATA, admin_id, find_keywords, html_escape, http_get, load_config,
+                    load_json, log, now_tr, parse_day_count, save_json, send_message,
+                    send_telegram, tarih_str, tg)
 
-STATE_PATH = ROOT / "data" / "seen.json"
-MAX_SEEN = 2000
+STATE_PATH = DATA / "seen.json"
+MAX_SEEN = 3000
 NOISE_TAGS = ["header", "nav", "footer", "script", "style", "noscript", "form", "aside"]
 SKIP_EXT = (".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".css", ".js", ".zip")
 
 
 # --- durum ----------------------------------------------------------------
 def load_state() -> dict:
-    try:
-        with open(STATE_PATH, encoding="utf-8") as f:
-            s = json.load(f)
-    except (FileNotFoundError, json.JSONDecodeError):
-        s = {}
-    s.setdefault("initialized", False)
+    s = load_json(STATE_PATH, {})
     s.setdefault("seen", {})
-    s.setdefault("consecutive_failures", 0)
-    s.setdefault("failure_alert_sent", False)
+    s.setdefault("kaynaklar", {})
+    s.setdefault("mgm_seen", {})
+    s.setdefault("mgm", {"consecutive_failures": 0, "failure_alert_sent": False})
+    # eski (tek kaynaklı) biçimden geçiş
+    if "initialized" in s:
+        s["kaynaklar"]["Kocaeli"] = {
+            "initialized": s.pop("initialized"),
+            "consecutive_failures": s.pop("consecutive_failures", 0),
+            "failure_alert_sent": s.pop("failure_alert_sent", False),
+        }
     return s
 
 
+def src_state(s: dict, name: str) -> dict:
+    return s["kaynaklar"].setdefault(
+        name, {"initialized": False, "consecutive_failures": 0, "failure_alert_sent": False})
+
+
 def save_state(s: dict) -> None:
-    # en eski kayıtları budayarak dosyayı küçük tut
     if len(s["seen"]) > MAX_SEEN:
         items = sorted(s["seen"].items(), key=lambda kv: kv[1].get("first_seen", ""))
         s["seen"] = dict(items[-MAX_SEEN:])
-    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(STATE_PATH, "w", encoding="utf-8") as f:
-        json.dump(s, f, ensure_ascii=False, indent=1, sort_keys=True)
-        f.write("\n")
+    cutoff = (now_tr() - timedelta(days=10)).date().isoformat()
+    s["mgm_seen"] = {k: v for k, v in s["mgm_seen"].items() if k[:10] >= cutoff}
+    save_json(STATE_PATH, s)
+
+
+def notify_admin(text: str) -> bool:
+    adm = admin_id()
+    return bool(send_message(adm, text)) if adm else send_telegram(text)
 
 
 # --- parse ----------------------------------------------------------------
@@ -71,8 +82,8 @@ def _clean_soup(html: str) -> BeautifulSoup:
 
 
 def parse_list(html: str, base_url: str, vcfg: dict) -> list[dict]:
-    """Liste sayfasından {url, title} öğelerini çıkarır."""
-    domain = vcfg["izinli_alan_adi"]
+    """Liste sayfasından {url, title} öğelerini çıkarır (sadece sayfanın kendi alan adı)."""
+    domain = urlsplit(base_url).netloc.lower().removeprefix("www.")
     excluded = {p.rstrip("/") or "/" for p in vcfg["haric_yollar"]}
     min_len = vcfg["min_baslik_uzunlugu"]
 
@@ -95,7 +106,6 @@ def parse_list(html: str, base_url: str, vcfg: dict) -> list[dict]:
         if len(title) < min_len:
             continue
         key = canonical(abs_url)
-        # aynı link birden fazla yerde (görsel + başlık) olabilir: en uzun metni al
         if key not in found or len(title) > len(found[key]["title"]):
             found[key] = {"url": abs_url, "title": title}
     return list(found.values())
@@ -107,129 +117,214 @@ def page_text(html: str) -> str:
     return " ".join(main.get_text(" ", strip=True).split())
 
 
-# --- ana akış -------------------------------------------------------------
-def fetch_all(vcfg: dict) -> tuple[list[dict], list[str]]:
+def fetch_body(url: str, vcfg: dict) -> str:
+    try:
+        r = http_get(url, timeout=vcfg["zaman_asimi_sn"], retries=1)
+        r.encoding = r.apparent_encoding or r.encoding
+        return page_text(r.text)
+    except Exception as e:  # noqa: BLE001
+        log.warning("Detay sayfası okunamadı %s: %s", url, e)
+        return ""
+
+
+def fetch_source(src: dict, vcfg: dict) -> tuple[list[dict], list[str]]:
     items, errors = {}, []
-    for url in vcfg["sayfalar"]:
+    for url in src["sayfalar"]:
         try:
             r = http_get(url, timeout=vcfg["zaman_asimi_sn"])
             r.encoding = r.apparent_encoding or r.encoding
             parsed = parse_list(r.text, r.url, vcfg)
-            log.info("%s -> %d öğe", url, len(parsed))
+            log.info("[%s] %s -> %d öğe", src["ad"], url, len(parsed))
             if not parsed:
                 errors.append(f"{url}: sayfa geldi ama hiç duyuru linki çıkmadı")
             for it in parsed:
                 items.setdefault(canonical(it["url"]), it)
         except Exception as e:  # noqa: BLE001 - çökmesin, logla geç
-            log.warning("%s çekilemedi: %s", url, e)
+            log.warning("[%s] %s çekilemedi: %s", src["ad"], url, e)
             errors.append(f"{url}: {type(e).__name__}: {e}")
     return list(items.values()), errors
 
 
-def match_item(item: dict, vcfg: dict, fetch_body: bool) -> list[str]:
-    hits = find_keywords(item["title"], vcfg["guclu_ifadeler"] + vcfg["sadece_baslik_ifadeleri"])
-    if hits or not fetch_body:
-        return hits
-    try:
-        r = http_get(item["url"], timeout=vcfg["zaman_asimi_sn"], retries=1)
-        r.encoding = r.apparent_encoding or r.encoding
-        return find_keywords(page_text(r.text), vcfg["guclu_ifadeler"])
-    except Exception as e:  # noqa: BLE001
-        log.warning("Detay sayfası okunamadı %s: %s", item["url"], e)
-        return []
+# --- valilik --------------------------------------------------------------
+def check_source(s: dict, src: dict, vcfg: dict, cfg: dict, budget: list[int]) -> None:
+    ss = src_state(s, src["ad"])
+    items, errors = fetch_source(src, vcfg)
+    now = now_tr()
+    stamp = now.isoformat(timespec="seconds")
+
+    if not items:
+        if ss["failure_alert_sent"]:
+            log.warning("[%s] hâlâ başarısız: %s", src["ad"], errors)
+            return
+        ss["consecutive_failures"] += 1
+        n = ss["consecutive_failures"]
+        log.warning("[%s] başarısız (%d ardışık). %s", src["ad"], n, errors)
+        if n >= vcfg["uyari_icin_ardisik_hata"]:
+            if notify_admin(f"⚠️ <b>{src['ad']} Valiliği takibi {n} kez üst üste başarısız.</b>\n"
+                            "Site erişilemiyor ya da sayfa yapısı değişmiş olabilir.\n"
+                            f"Son hata: {html_escape('; '.join(errors))[:600]}"):
+                ss["failure_alert_sent"] = True
+        return
+
+    if ss["failure_alert_sent"]:
+        notify_admin(f"✅ {src['ad']} Valiliği takibi tekrar çalışıyor.")
+    ss["consecutive_failures"] = 0
+    ss["failure_alert_sent"] = False
+
+    if not ss["initialized"]:
+        for it in items:
+            s["seen"][canonical(it["url"])] = {"title": it["title"], "first_seen": stamp,
+                                               "kaynak": src["ad"]}
+        ss["initialized"] = True
+        log.info("[%s] ilk çalışma: %d mevcut öğe sessizce kaydedildi.", src["ad"], len(items))
+        return
+
+    strong = vcfg["guclu_ifadeler"]
+    all_kw = strong + vcfg["sadece_baslik_ifadeleri"]
+    primary = src.get("birincil", False)
+    for it in [i for i in items if canonical(i["url"]) not in s["seen"]]:
+        title_hits = find_keywords(it["title"], all_kw)
+        body = ""
+        if title_hits and primary:
+            body = fetch_body(it["url"], vcfg)  # kaç gün olduğunu metinden okumak için
+        elif not title_hits:
+            if budget[0] <= 0:
+                continue  # metni bu tur okunamadı; görülmedi say, sonraki tur bakılsın
+            budget[0] -= 1
+            body = fetch_body(it["url"], vcfg)
+        hits = title_hits or find_keywords(body, strong)
+
+        if hits:
+            if primary:
+                text = ("🚨 <b>Kocaeli Valiliğinden yeni duyuru!</b>\n"
+                        f"{html_escape(it['title'])}\n{html_escape(it['url'])}")
+            else:
+                text = (f"📡 <b>Komşu il: {html_escape(src['ad'])} Valiliği</b>\n"
+                        f"{html_escape(it['title'])}\n{html_escape(it['url'])}\n"
+                        "Komşu iller genelde peş peşe karar verir, Kocaeli takipte 👀")
+            if not send_telegram(text):
+                log.error("Bildirim gönderilemedi, tekrar denenecek: %s", it["url"])
+                continue
+            log.info("[%s] bildirildi: %s %s", src["ad"], it["title"], hits)
+            # oyun/etiket: sadece Kocaeli'nin "ara verildi" anlamlı duyuruları sonuç sayılır
+            if primary and find_keywords(f"{it['title']} {body}", vcfg["tatil_sinyali_ifadeleri"]):
+                game.on_holiday_signal(cfg, parse_day_count(f"{it['title']} {body}"),
+                                       now, it["title"])
+        s["seen"][canonical(it["url"])] = {"title": it["title"], "first_seen": stamp,
+                                           "kaynak": src["ad"], "notified": bool(hits)}
 
 
-def run_test(vcfg: dict) -> int:
-    items, errors = fetch_all(vcfg)
-    lines = ["🧪 <b>TEST</b> · Valilik takibi (gerçek veri)",
-             f"Bulunan öğe: {len(items)}"]
-    for it in items[:5]:
-        lines.append(f"• <a href=\"{html_escape(it['url'])}\">{html_escape(it['title'][:90])}</a>")
-    matches = [(it, h) for it in items if (h := match_item(it, vcfg, fetch_body=False))]
-    lines.append(f"\nBaşlıkta eşleşen: {len(matches)}")
-    for it, h in matches[:5]:
-        lines.append(f"🔔 {html_escape(it['title'][:90])} [{', '.join(h)}]")
-    if errors:
-        lines.append("\n⚠️ Hatalar:\n" + html_escape("\n".join(errors))[:800])
-    msg = "\n".join(lines)
+# --- MGM ------------------------------------------------------------------
+def check_mgm(s: dict, cfg: dict) -> None:
+    ms = s["mgm"]
+    now = now_tr()
+    any_ok = False
+    for which, d in (("bugun", now.date()), ("yarin", now.date() + timedelta(days=1))):
+        try:
+            alerts, _ = mgm.fetch_day(which, cfg)
+            any_ok = True
+        except Exception as e:  # noqa: BLE001
+            log.warning("MGM %s alınamadı: %s", which, e)
+            continue
+        for a in alerts:
+            key = mgm.alert_key(d.isoformat(), a)
+            if key in s["mgm_seen"] or not mgm.should_notify(a, cfg):
+                continue
+            label = ("Bugün" if which == "bugun" else "Yarın") + f" ({tarih_str(d)})"
+            if send_telegram(mgm.format_alert(a, label)):
+                s["mgm_seen"][key] = now.isoformat(timespec="seconds")
+
+    if any_ok:
+        if ms["failure_alert_sent"]:
+            notify_admin("✅ MGM uyarı takibi tekrar çalışıyor.")
+        s["mgm"] = {"consecutive_failures": 0, "failure_alert_sent": False}
+    elif not ms["failure_alert_sent"]:
+        ms["consecutive_failures"] += 1
+        if ms["consecutive_failures"] >= cfg["mgm"]["uyari_icin_ardisik_hata"]:
+            if notify_admin(f"⚠️ MGM uyarı servisine {ms['consecutive_failures']} kez üst üste "
+                            "ulaşılamadı. Akşam tahmini bu bileşen olmadan hesaplanıyor."):
+                ms["failure_alert_sent"] = True
+
+
+# --- test raporu ----------------------------------------------------------
+def run_test(cfg: dict) -> int:
+    vcfg = cfg["valilik"]
+    lines = ["🧪 <b>TEST</b> · Takip raporu (gerçek veri)"]
+    kw = vcfg["guclu_ifadeler"] + vcfg["sadece_baslik_ifadeleri"]
+    for src in vcfg["kaynaklar"]:
+        items, errors = fetch_source(src, vcfg)
+        lines.append(f"\n<b>{html_escape(src['ad'])}</b>: {len(items)} öğe")
+        for it in items[:2]:
+            lines.append(f"• {html_escape(it['title'][:70])}")
+        matches = [it for it in items if find_keywords(it["title"], kw)]
+        for it in matches[:3]:
+            lines.append(f"🔔 {html_escape(it['title'][:70])}")
+        if errors:
+            lines.append("⚠️ " + html_escape("; ".join(errors))[:200])
+
+    lines.append("\n<b>MGM</b>")
+    for which in ("bugun", "yarin"):
+        try:
+            alerts, raw = mgm.fetch_day(which, cfg)
+            lines.append(f"{which}: Kocaeli için {len(alerts)} uyarı "
+                         f"{[(a['level'], a['hazards']) for a in alerts]}")
+            lines.append(f"<code>{html_escape(raw[:250])}</code>")
+        except Exception as e:  # noqa: BLE001
+            lines.append(f"{which}: ⚠️ {html_escape(type(e).__name__)}: {html_escape(e)}"[:250])
+
+    ups = tg("getUpdates", {"offset": game.load()["offset"], "timeout": 0}) or []
+    lines.append(f"\n<b>Telegram</b>: bekleyen {len(ups)} güncelleme · oyun chat'i: "
+                 f"{html_escape(game.game_chat_id() or 'yok')}")
+    msg = "\n".join(lines)[:3900]
     print(msg)
     send_telegram(msg)
     return 0
+
+
+# --- ana akış -------------------------------------------------------------
+def _forecast_text() -> str:
+    import forecast
+    cfg = load_config()
+    return forecast.build_message(forecast.compute(cfg), cfg, test=False)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--test", action="store_true")
     args = ap.parse_args()
-
-    vcfg = load_config()["valilik"]
+    cfg = load_config()
     if args.test:
-        return run_test(vcfg)
+        return run_test(cfg)
 
-    state = load_state()
-    items, errors = fetch_all(vcfg)
-    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    # 1) önce anket cevapları ve komutlar (duyurudan önce verilen oylar sayılsın)
+    try:
+        game.handle_updates(cfg, _forecast_text)
+    except Exception:  # noqa: BLE001
+        log.exception("Telegram güncellemeleri işlenemedi")
 
-    # --- hata sayacı ---
-    if not items:
-        if state["failure_alert_sent"]:
-            # uyarı zaten gitti; uzun kesintide her 15 dk'da commit üretmemek için dokunma
-            log.warning("Hâlâ başarısız: %s", errors)
-            return 0
-        state["consecutive_failures"] += 1
-        n = state["consecutive_failures"]
-        log.warning("Çalışma başarısız (%d ardışık). %s", n, errors)
-        if n >= vcfg["uyari_icin_ardisik_hata"] and not state["failure_alert_sent"]:
-            if send_telegram(
-                f"⚠️ <b>Valilik takibi {n} kez üst üste başarısız.</b>\n"
-                "Site erişilemiyor ya da sayfa yapısı değişmiş olabilir.\n"
-                f"Son hata: {html_escape('; '.join(errors))[:600]}"
-            ):
-                state["failure_alert_sent"] = True
-        save_state(state)
-        return 0  # Actions'ı kırmızıya boyama; durum dosyası commit'lensin
+    # 2) valilikler
+    s = load_state()
+    budget = [cfg["valilik"]["her_calismada_max_detay_sayfasi"]]
+    for src in cfg["valilik"]["kaynaklar"]:
+        try:
+            check_source(s, src, cfg["valilik"], cfg, budget)
+        except Exception:  # noqa: BLE001
+            log.exception("[%s] beklenmeyen hata", src["ad"])
+        save_state(s)
 
-    if state["failure_alert_sent"]:
-        send_telegram("✅ Valilik takibi tekrar çalışıyor.")
-    state["consecutive_failures"] = 0
-    state["failure_alert_sent"] = False
+    # 3) MGM
+    if cfg["mgm"]["aktif"]:
+        try:
+            check_mgm(s, cfg)
+        except Exception:  # noqa: BLE001
+            log.exception("MGM kontrolü hata verdi")
+        save_state(s)
 
-    # --- ilk çalışma: mevcutları sessizce işaretle ---
-    if not state["initialized"]:
-        for it in items:
-            state["seen"][canonical(it["url"])] = {"title": it["title"], "first_seen": now}
-        state["initialized"] = True
-        save_state(state)
-        log.info("İlk çalışma: %d mevcut öğe sessizce kaydedildi.", len(items))
-        return 0
-
-    # --- yeni öğeler ---
-    new_items = [it for it in items if canonical(it["url"]) not in state["seen"]]
-    log.info("%d yeni öğe", len(new_items))
-    body_budget = vcfg["her_calismada_max_detay_sayfasi"]
-    all_kw = vcfg["guclu_ifadeler"] + vcfg["sadece_baslik_ifadeleri"]
-    for it in new_items:
-        title_hit = bool(find_keywords(it["title"], all_kw))
-        if not title_hit and body_budget <= 0:
-            continue  # metni bu tur okunamadı; görülmedi say, sonraki tur bakılsın
-        if not title_hit:
-            body_budget -= 1
-        hits = match_item(it, vcfg, fetch_body=True)
-        key = canonical(it["url"])
-        if hits:
-            ok = send_telegram(
-                "🚨 <b>Valilikten yeni duyuru!</b>\n"
-                f"{html_escape(it['title'])}\n{html_escape(it['url'])}"
-            )
-            if not ok:
-                # gönderilemediyse kaydetme; bir sonraki çalışmada tekrar denensin
-                log.error("Bildirim gönderilemedi, tekrar denenecek: %s", it["url"])
-                continue
-            log.info("Bildirildi: %s %s", it["title"], hits)
-        state["seen"][key] = {"title": it["title"], "first_seen": now,
-                              "notified": bool(hits)}
-
-    save_state(state)
+    # 4) sonuç saati geçen günler
+    try:
+        game.check_deadlines(cfg, now_tr())
+    except Exception:  # noqa: BLE001
+        log.exception("Oyun sonuçları kontrol edilemedi")
     return 0
 
 
