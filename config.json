@@ -5,45 +5,36 @@
     "boylam": 29.9408,
     "saat_dilimi": "Europe/Istanbul"
   },
-
   "tahmin": {
     "gece_baslangic_saat": 0,
     "gece_bitis_saat": 8,
-
     "agirliklar": {
       "kar": 0.45,
       "buzlanma": 0.25,
       "don": 0.15,
-      "ruzgar": 0.10,
+      "ruzgar": 0.1,
       "yagis": 0.05
     },
-
     "esikler": {
       "kar_cm_baslangic": 0.5,
       "kar_cm_tam": 10.0,
-
       "buzlanma_sicaklik_c": 0.5,
       "buzlanma_mm_baslangic": 0.2,
       "buzlanma_mm_tam": 3.0,
-
       "don_c_baslangic": 2.0,
       "don_c_tam": -5.0,
-
       "ruzgar_hamle_kmh_baslangic": 40.0,
       "ruzgar_hamle_kmh_tam": 80.0,
-
       "yagis_mm_baslangic": 10.0,
       "yagis_mm_tam": 40.0
     }
   },
-
   "valilik": {
     "sayfalar": [
       "https://www.kocaeli.gov.tr/duyurular",
       "https://www.kocaeli.gov.tr/haberler"
     ],
     "izinli_alan_adi": "kocaeli.gov.tr",
-
     "guclu_ifadeler": [
       "eğitime ara",
       "öğretime ara",
@@ -55,13 +46,31 @@
       "yüz yüze eğitime"
     ],
     "sadece_baslik_ifadeleri": [
-      "eğitim"
+      "tatil",
+      "tatili",
+      "ara verilmesi",
+      "ara verilmiştir",
+      "ara verildi",
+      "idari izin"
     ],
-
     "haric_yollar": [
-      "/", "/duyurular", "/haberler", "/iletisim", "/arama", "/vali", "/valimiz",
-      "/kurumlar", "/ilcelerimiz", "/tarihce", "/ilanlar", "/etkinlikler",
-      "/foto-galeri", "/video-galeri", "/site-haritasi", "/kvkk", "/rss"
+      "/",
+      "/duyurular",
+      "/haberler",
+      "/iletisim",
+      "/arama",
+      "/vali",
+      "/valimiz",
+      "/kurumlar",
+      "/ilcelerimiz",
+      "/tarihce",
+      "/ilanlar",
+      "/etkinlikler",
+      "/foto-galeri",
+      "/video-galeri",
+      "/site-haritasi",
+      "/kvkk",
+      "/rss"
     ],
     "min_baslik_uzunlugu": 15,
     "her_calismada_max_detay_sayfasi": 10,

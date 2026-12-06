@@ -101,7 +101,7 @@ Bu bir tahmin modeli değil, kaba bir sezgisel puan. Birkaç kar dönemi boyunca
 - Parser bilerek **tek bir CSS sınıfına bağlı değil**. `header`, `nav`, `footer` ve menüler atılır. Kalan içerikte `kocaeli.gov.tr`'ye giden ve en az 15 karakterlik metni olan her link bir duyuru sayılır. Böylece site teması değişse bile büyük ihtimalle çalışmaya devam eder.
 - Eşleştirme Türkçe karakterlere duyarsızdır ve kelimeler arasında boşluk tanır. Yani `"eğitime ara"` ifadesi, **"EĞİTİME 1 (BİR) GÜN ARA VERİLMİŞTİR"** başlığını da yakalar.
   - `guclu_ifadeler`: hem başlıkta hem de duyurunun metninde aranır.
-  - `sadece_baslik_ifadeleri` (varsayılan: `eğitim`): yalnızca başlıkta aranır. Metinde de arasaydı "eğitim semineri" gibi her haber eşleşirdi.
+  - `sadece_baslik_ifadeleri` (varsayılan: `tatil`, `ara verildi`, `idari izin` vb.): yalnızca başlıkta aranır. Bunlar metinde de aranırsa alakasız haberlerde de eşleşir. Tek başına "eğitim" bilerek listede yok, çünkü "Halk Eğitim", "uzaktan eğitim" gibi başlıklarda sürekli yanlış alarm veriyordu.
 - Başlığı eşleşmeyen yeni bir duyurunun detay sayfası açılır ve metni de taranır, çünkü valilik çoğu zaman sadece "Basın Açıklaması" diye başlık atıyor.
 - Hata durumu: Sayfa çekilemezse ya da hiç link çıkmazsa bot çökmez, durumu loglar. **Art arda 5** başarısız çalışmada sana tek bir uyarı yollar. Site düzelince de "tekrar çalışıyor" mesajı gelir.
 - Telegram'a mesaj gönderilemezse duyuru "görüldü" olarak işaretlenmez, bir sonraki turda tekrar denenir.
