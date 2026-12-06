@@ -1,0 +1,38 @@
+name: Akşam tahmini
+
+on:
+  schedule:
+    # 17:00 UTC = 20:00 Europe/Istanbul (Türkiye'de yaz saati yok, sabit UTC+3)
+    - cron: "0 17 * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Test modu (mesaja TEST etiketi ekler)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: aksam-tahmini
+  cancel-in-progress: false
+
+jobs:
+  tahmin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Tahmini gönder
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.test }}" = "true" ]; then
+            python forecast.py --test
+          else
+            python forecast.py
+          fi

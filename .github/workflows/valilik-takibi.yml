@@ -1,0 +1,59 @@
+name: Valilik takibi
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Test modu (durumu değiştirmeden bulunanları Telegram'a raporlar)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+# Üst üste binen çalışmalar seen.json'da çakışmasın
+concurrency:
+  group: valilik-takibi
+  cancel-in-progress: false
+
+jobs:
+  takip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Duyuruları kontrol et
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.test }}" = "true" ]; then
+            python watcher.py --test
+          else
+            python watcher.py
+          fi
+
+      - name: Durumu commit'le
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test) }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/seen.json
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok."
+            exit 0
+          fi
+          git commit -m "chore: görülen duyurular güncellendi [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase --quiet && git push && exit 0
+            sleep 5
+          done
+          echo "Push başarısız" && exit 1
