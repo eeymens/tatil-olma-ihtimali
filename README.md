@@ -34,7 +34,7 @@ data/         botun durumu (Actions commit'ler): seen.json, game.json, history.c
 
 ### 2. Grubu hazırla
 
-Oyun için bir **grup** lazım. Kanalda anketler anonim olmak zorunda olduğu için kimin ne oyladığı görülemez, oyun çalışmaz.
+Oyun için bir **grup** lazım. Kanalda anketler anonim olmak zorunda olduğu için kimin ne oyladığı görülemez, oyun çalışmaz. Kanalı istersen bildirimler için ayrıca ekleyebilirsin (aşağıda).
 
 1. Bir Telegram grubu kur, arkadaşlarını ve botu ekle.
 2. Grupta `/id` yaz. Bot 15 dakika içinde grubun ID'siyle cevap verir (eksiyle başlar, ör. `-1001234567890`).
@@ -50,8 +50,18 @@ Repo → **Settings → Secrets and variables → Actions → New repository sec
 | `TELEGRAM_BOT_TOKEN` | BotFather'dan aldığın token | ✅ |
 | `TELEGRAM_CHAT_ID` | Bildirimlerin gideceği chat'ler, **virgülle**: `7474115010,-1001234567890` | ✅ |
 | `TELEGRAM_ADMIN_ID` | Senin kişisel ID'n. Hata uyarıları, model raporları ve `/sonuc` komutu için | İsteğe bağlı |
+| `TELEGRAM_OYUN_CHAT_ID` | Oyun anketinin gideceği grup. Boş bırakılırsa listedeki ilk grup kullanılır | İsteğe bağlı |
 
-- Bildirimler listedeki **her** chat'e gider. Oyun anketi ise sadece listedeki **ilk gruba** (eksiyle başlayan ID) gider.
+- Bildirimler listedeki **her** chat'e gider: kişisel sohbet, grup ve kanal.
+- Oyun anketi sadece **bir gruba** gider. Kanallar otomatik atlanır, çünkü kanalda anketler anonim olmak zorunda ve kimin ne oyladığı görülemez. Grup yoksa anket sana özelden gelir.
+
+#### Kanal kurmak (isteğe bağlı)
+
+Okuldan daha çok kişinin sadece bildirimleri takip etmesini istiyorsan:
+1. Telegram'da *New Channel* → isim ver → **Public** seç ve bir link adı belirle (ör. `kocaelikartatili`).
+2. Kanal ayarları → Administrators → *Add Admin* → botu ekle. Sadece **Post Messages** izni yeterli.
+3. `TELEGRAM_CHAT_ID` listesine `@kocaelikartatili` ekle, ör. `7474115010,-1001234567890,@kocaelikartatili`.
+   - Kanalı private yaparsan `@ad` yerine kanalın `-100...` ile başlayan ID'sini yazman gerekir. Bu ID'yi bulmak için kanaldan bir mesajı **@userinfobot**'a ilet.
 - `TELEGRAM_ADMIN_ID` boş bırakılırsa listedeki ilk kişisel ID (eksisiz olan) admin sayılır.
 
 ### 4. Ayarlar

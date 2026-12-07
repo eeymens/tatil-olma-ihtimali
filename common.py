@@ -189,11 +189,34 @@ def chat_ids() -> list[str]:
     return [c.strip() for c in raw.split(",") if c.strip()]
 
 
+_CHAT_TYPES: dict[str, str | None] = {}
+
+
+def chat_type(chat_id: str) -> str | None:
+    """'private' | 'group' | 'supergroup' | 'channel' (Telegram getChat), bilinmiyorsa None."""
+    if chat_id not in _CHAT_TYPES:
+        info = tg("getChat", {"chat_id": chat_id})
+        _CHAT_TYPES[chat_id] = info.get("type") if info else None
+    return _CHAT_TYPES[chat_id]
+
+
 def game_chat_id() -> str | None:
-    """Oyun anketinin gideceği chat: ilk grup/kanal ID'si (eksiyle başlayan), yoksa ilki."""
+    """Oyun anketinin gideceği chat.
+
+    TELEGRAM_OYUN_CHAT_ID verilmişse o. Yoksa TELEGRAM_CHAT_ID listesindeki ilk grup.
+    Kanallar atlanır: kanalda anketler anonim olmak zorunda, kimin ne dediği görülemez.
+    Grup yoksa ilk kişisel sohbet (tek kişilik oyun).
+    """
+    env = os.environ.get("TELEGRAM_OYUN_CHAT_ID", "").strip()
+    if env:
+        return env
     ids = chat_ids()
-    groups = [c for c in ids if c.startswith("-") or c.startswith("@")]
-    return (groups or ids or [None])[0]
+    for c in ids:
+        if c.startswith("-") or c.startswith("@"):
+            if chat_type(c) in ("group", "supergroup"):
+                return c
+    privates = [c for c in ids if c.isdigit()]
+    return privates[0] if privates else None
 
 
 def admin_id() -> str | None:

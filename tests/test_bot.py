@@ -274,6 +274,22 @@ class TestGameFlow(TempData):
         self.assertTrue(any("sadece admin" in t for t in self.texts()))
 
 
+class TestChannelSkip(TempData):
+    def test_channel_not_game_chat(self):
+        common._CHAT_TYPES.clear()
+        types = {"@kanal": "channel", "-100222": "supergroup"}
+        with mock.patch.dict(os.environ, {"TELEGRAM_CHAT_ID": "111,@kanal,-100222"}), \
+             mock.patch.object(common, "tg", side_effect=lambda m, p, timeout=30:
+                               {"type": types.get(p["chat_id"])}):
+            self.assertEqual(common.game_chat_id(), "-100222")
+        common._CHAT_TYPES.clear()
+        with mock.patch.dict(os.environ, {"TELEGRAM_CHAT_ID": "111,@kanal"}), \
+             mock.patch.object(common, "tg", side_effect=lambda m, p, timeout=30:
+                               {"type": types.get(p["chat_id"])}):
+            self.assertEqual(common.game_chat_id(), "111")
+        common._CHAT_TYPES.clear()
+
+
 class TestModel(TempData):
     def test_train_and_predict(self):
         random.seed(1)
