@@ -3,25 +3,44 @@
   "Bursa": {
    "consecutive_failures": 0,
    "failure_alert_sent": false,
+   "hazir_sayfalar": [
+    "https://www.bursa.gov.tr/",
+    "https://www.bursa.gov.tr/duyurular"
+   ],
    "initialized": true
   },
   "Kocaeli": {
    "consecutive_failures": 0,
    "failure_alert_sent": false,
+   "hazir_sayfalar": [
+    "https://www.kocaeli.gov.tr/",
+    "https://www.kocaeli.gov.tr/basin-aciklamalari",
+    "https://www.kocaeli.gov.tr/duyurular",
+    "https://www.kocaeli.gov.tr/haberler"
+   ],
    "initialized": true
   },
   "Sakarya": {
    "consecutive_failures": 0,
    "failure_alert_sent": false,
+   "hazir_sayfalar": [
+    "https://www.sakarya.gov.tr/",
+    "https://www.sakarya.gov.tr/duyurular"
+   ],
    "initialized": true
   },
   "Yalova": {
    "consecutive_failures": 0,
    "failure_alert_sent": false,
+   "hazir_sayfalar": [
+    "https://www.yalova.gov.tr/",
+    "https://www.yalova.gov.tr/basin-aciklamalari",
+    "https://www.yalova.gov.tr/duyurular"
+   ],
    "initialized": true
   },
   "İstanbul": {
-   "consecutive_failures": 2,
+   "consecutive_failures": 3,
    "failure_alert_sent": false,
    "initialized": false
   }
@@ -44,25 +63,70 @@
    "kaynak": "Bursa",
    "title": "2026 YILI MERKEZ VE TAŞRA TEŞKİLATINDA ÇALIŞTIRILMAK ÜZERE 4/B SÖZLEŞMELİ PERSONEL ALIMINA İLİŞKİN SÖZLÜ SINAV DUYURUSU"
   },
+  "https://bursa.gov.tr/2026-yili-merkez-ve-tasra-teskilatinda-calistirilmak-uzere-4b-sozlesmeli-personel-alimina-iliskin-sozlu-sinav-duyurusu7-merkezicerik": {
+   "first_seen": "2026-12-07T15:13:13+03:00",
+   "kaynak": "Bursa",
+   "title": "07 Ara 2026 Yılı Merkez ve Taşra Teşkilatında Çalıştırılmak Üzere 4/B Sözleşmeli Personel Alımına İlişkin Sözlü Sınav Duyurusu"
+  },
+  "https://bursa.gov.tr/24-kasim-ogretmenler-gunu-kapsaminda-vali-ayyildiza-ziyaret": {
+   "first_seen": "2026-12-07T15:13:13+03:00",
+   "kaynak": "Bursa",
+   "title": "24.11.2026 24 Kasım Öğretmenler Günü Kapsamında Vali Ayyıldız'a Ziyaret"
+  },
+  "https://bursa.gov.tr/3-aralik-dunya-engelliler-gunu-kapsaminda-valiligimize-ziyaretler": {
+   "first_seen": "2026-12-07T15:13:13+03:00",
+   "kaynak": "Bursa",
+   "title": "03.12.2026 3 Aralık Dünya Engelliler Günü Kapsamında Valiliğimize Ziyaretler"
+  },
   "https://bursa.gov.tr/bakanlik-merkez-ve-tasra-teskilati-personeli-gorevde-yukselme-ve-unvan-degisikligi-sinavlari-sinav-giris-belgesi-ile-ilgili-duyuru23-merkezicerik": {
    "first_seen": "2026-12-07T00:26:17+03:00",
    "kaynak": "Bursa",
    "title": "BAKANLIK MERKEZ VE TAŞRA TEŞKİLATI PERSONELİ GÖREVDE YÜKSELME VE ÜNVAN DEĞİŞİKLİĞİ SINAVLARI SINAV GİRİŞ BELGESİ İLE İLGİLİ DUYURU"
+  },
+  "https://bursa.gov.tr/filistin-halkiyla-uluslararasi-dayanisma-gunu-programi-gerceklestirildi": {
+   "first_seen": "2026-12-07T15:13:13+03:00",
+   "kaynak": "Bursa",
+   "title": "03.12.2026 Filistin Halkıyla Uluslararası Dayanışma Günü Programı Gerçekleştirildi"
   },
   "https://bursa.gov.tr/gizlilik-kullanim-ve-telif-haklari": {
    "first_seen": "2026-12-07T00:26:17+03:00",
    "kaynak": "Bursa",
    "title": "Gizlilik, Kullanım ve Telif Hakları"
   },
+  "https://bursa.gov.tr/hanimefendi-ayyildiz-25-kasim-kadina-yonelik-siddete-karsi-uluslararasi-mucadele-gunu-kapsaminda-duzenlenen-programa-katildi": {
+   "first_seen": "2026-12-07T15:13:13+03:00",
+   "kaynak": "Bursa",
+   "title": "01.12.2026 Hanımefendi Dilek Didem Ayyıldız, Kadına Yönelik Şiddete Karşı Uluslararası Mücadele Günü Kapsamında Düzenlenen Programa Katıldı"
+  },
+  "https://bursa.gov.tr/hollanda-kralligi-istanbul-baskonsolosu-huisingadan-vali-ayyildiza-ziyaret": {
+   "first_seen": "2026-12-07T15:13:13+03:00",
+   "kaynak": "Bursa",
+   "title": "26.11.2026 Hollanda Krallığı İstanbul Başkonsolosu Huisinga'dan Vali Ayyıldız'a Ziyaret"
+  },
   "https://bursa.gov.tr/il-mahalli-cevre-kurulu-karari-kasim-ayi": {
    "first_seen": "2026-12-07T00:26:17+03:00",
    "kaynak": "Bursa",
    "title": "İl Mahalli Çevre Kurulu Kararı"
   },
+  "https://bursa.gov.tr/iznik-cinisi": {
+   "first_seen": "2026-12-07T15:13:13+03:00",
+   "kaynak": "Bursa",
+   "title": "Kültür | Sanat İznik Çinisi"
+  },
+  "https://bursa.gov.tr/kamp-alanlari": {
+   "first_seen": "2026-12-07T15:13:13+03:00",
+   "kaynak": "Bursa",
+   "title": "Coğrafya | Doğa Kamp Alanları"
+  },
   "https://bursa.gov.tr/kis-lastigi-uygulamasi-hakkinda-2026": {
    "first_seen": "2026-12-07T00:26:17+03:00",
    "kaynak": "Bursa",
    "title": "Kış Lastiği Uygulaması Hakkında"
+  },
+  "https://bursa.gov.tr/kozahan": {
+   "first_seen": "2026-12-07T15:13:13+03:00",
+   "kaynak": "Bursa",
+   "title": "Kültür | Tarih Kozahan"
   },
   "https://bursa.gov.tr/meteorolojik-uyari-2026-46": {
    "first_seen": "2026-12-07T00:26:17+03:00",
@@ -89,6 +153,31 @@
    "kaynak": "Bursa",
    "title": "Meteorolojik Uyarı (2026-49)"
   },
+  "https://bursa.gov.tr/ulastirma-ve-altyapi-bakani-uraloglundan-bursaya-ziyaret": {
+   "first_seen": "2026-12-07T15:13:13+03:00",
+   "kaynak": "Bursa",
+   "title": "27.11.2026 Ulaştırma ve Altyapı Bakanı Uraloğlu’ndan Bursa’ya Ziyaret"
+  },
+  "https://bursa.gov.tr/ulucami": {
+   "first_seen": "2026-12-07T15:13:13+03:00",
+   "kaynak": "Bursa",
+   "title": "Kültür | Tarih Ulucami; Osmanlı İmparatorluğu Döneminde Yapılmış Bütün Camilerin Atası"
+  },
+  "https://bursa.gov.tr/vali-erol-ayyildizin-24-kasim-ogretmenler-gunu-mesaji26": {
+   "first_seen": "2026-12-07T15:13:13+03:00",
+   "kaynak": "Bursa",
+   "title": "Vali Erol Ayyıldız'ın \"24 Kasım Öğretmenler Günü\" Mesajı"
+  },
+  "https://bursa.gov.tr/vali-erol-ayyildizin-3-aralik-dunya-engelliler-gunu-mesaji26": {
+   "first_seen": "2026-12-07T15:13:13+03:00",
+   "kaynak": "Bursa",
+   "title": "Vali Erol Ayyıldız'ın \"3 Aralık Dünya Engelliler Günü\" Mesajı"
+  },
+  "https://bursa.gov.tr/zumrut-yesil-kar-beyaz-zirvesi-uludag": {
+   "first_seen": "2026-12-07T15:13:13+03:00",
+   "kaynak": "Bursa",
+   "title": "Coğrafya | Doğa Zümrüt Yeşil Kar Beyaz Zirvesi: Uludağ"
+  },
   "https://kocaeli.gov.tr/2026-yili-il-planlama-uzman-yardimcisi-giris-sozlu-sinavi-asilyedek-bilgisine-iliskin-duyuru-merkezicerik": {
    "first_seen": "2026-12-07T00:26:04+03:00",
    "kaynak": "Kocaeli",
@@ -98,6 +187,11 @@
    "first_seen": "2026-12-07T00:26:04+03:00",
    "kaynak": "Kocaeli",
    "title": "2026 YILI MERKEZ VE TAŞRA TEŞKİLATINDA ÇALIŞTIRILMAK ÜZERE 4/B SÖZLEŞMELİ PERSONEL ALIMINA İLİŞKİN SÖZLÜ SINAV DUYURUSU"
+  },
+  "https://kocaeli.gov.tr/2026-yili-merkez-ve-tasra-teskilatinda-calistirilmak-uzere-4b-sozlesmeli-personel-alimina-iliskin-sozlu-sinav-duyurusu7-merkezicerik": {
+   "first_seen": "2026-12-07T15:12:25+03:00",
+   "kaynak": "Kocaeli",
+   "title": "07 Ara 2026 Yılı Merkez ve Taşra Teşkilatında Çalıştırılmak Üzere 4/B Sözleşmeli Personel Alımına İlişkin Sözlü Sınav Duyurusu"
   },
   "https://kocaeli.gov.tr/25-mayis-etik-gunu-ve-etik-haftasi": {
    "first_seen": "2026-12-07T00:26:04+03:00",
@@ -109,10 +203,30 @@
    "kaynak": "Kocaeli",
    "title": "04.12.2026 4. Evlilik Fuarı Açılış Töreni Vali İlhami Aktaş’ın Katılımlarıyla Yapıldı"
   },
+  "https://kocaeli.gov.tr/antik-cag-tas-ocagi-pembe-kayalar": {
+   "first_seen": "2026-12-07T15:12:25+03:00",
+   "kaynak": "Kocaeli",
+   "title": "Kültür | Turizm Antik Çağ Taş Ocağı Pembe Kayalar"
+  },
+  "https://kocaeli.gov.tr/ataturk-redif-ve-etnografya-muzesi": {
+   "first_seen": "2026-12-07T15:12:25+03:00",
+   "kaynak": "Kocaeli",
+   "title": "Kültür | Tarih Atatürk, Redif Ve Etnografya Müzesi"
+  },
   "https://kocaeli.gov.tr/bakanlik-merkez-ve-tasra-teskilati-personeli-gorevde-yukselme-ve-unvan-degisikligi-sinavlari-sinav-giris-belgesi-ile-ilgili-duyuru23-merkezicerik": {
    "first_seen": "2026-12-07T00:26:04+03:00",
    "kaynak": "Kocaeli",
    "title": "BAKANLIK MERKEZ VE TAŞRA TEŞKİLATI PERSONELİ GÖREVDE YÜKSELME VE ÜNVAN DEĞİŞİKLİĞİ SINAVLARI SINAV GİRİŞ BELGESİ İLE İLGİLİ DUYURU"
+  },
+  "https://kocaeli.gov.tr/denizlerimizde-bati-karadeniz-ve-marmarada-firtina-bekleniyor05122026": {
+   "first_seen": "2026-12-07T15:12:25+03:00",
+   "kaynak": "Kocaeli",
+   "title": "Denizlerimizde (Batı Karadeniz ve Marmara’da) Fırtına Bekleniyor!"
+  },
+  "https://kocaeli.gov.tr/denizlerimizde-bati-karadeniz-ve-marmarada-firtina-bekleniyor06122026": {
+   "first_seen": "2026-12-07T15:12:25+03:00",
+   "kaynak": "Kocaeli",
+   "title": "Denizlerimizde (Batı Karadeniz ve Marmara’da) Fırtına Bekleniyor!"
   },
   "https://kocaeli.gov.tr/fahri-trafik-mufettislerine-yonelik-uzaktan-egitim-duyurusu": {
    "first_seen": "2026-12-07T00:26:04+03:00",
@@ -149,15 +263,70 @@
    "kaynak": "Kocaeli",
    "title": "Kamu Binalarında Yenilenebilir Enerji Projesi Kocaeli Valiliği Otopark Tipi GES Tesisi Çevre ve Sosyal Planı"
   },
+  "https://kocaeli.gov.tr/kar-tatili-basin-duyurusu-guncelleme": {
+   "first_seen": "2026-12-07T15:12:25+03:00",
+   "kaynak": "Kocaeli",
+   "title": "Kar Tatili Basın Duyurusu ( Güncelleme)"
+  },
+  "https://kocaeli.gov.tr/kar-tatili-basin-duyurusu06122026": {
+   "first_seen": "2026-12-07T15:12:25+03:00",
+   "kaynak": "Kocaeli",
+   "title": "Kar Tatili Basın Duyurusu"
+  },
+  "https://kocaeli.gov.tr/karayollari-1-bolge-mudurlugu-izmit-dogu-giselerinin-serbest-gecis-sistemine-donusturulmesi-basin-duyurusu": {
+   "first_seen": "2026-12-07T15:12:25+03:00",
+   "kaynak": "Kocaeli",
+   "title": "07 Ara Karayolları 1. Bölge Müdürlüğü (İzmit Doğu Gişelerinin Serbest Geçiş Sistemine Dönüştürülmesi) Basın Duyurusu"
+  },
+  "https://kocaeli.gov.tr/kocaeli-arkeloji-muzesi": {
+   "first_seen": "2026-12-07T15:12:25+03:00",
+   "kaynak": "Kocaeli",
+   "title": "Kültür | Tarih Kocaeli Arkeloji Müzesi"
+  },
   "https://kocaeli.gov.tr/kocaeli-il-insan-haklari-kurulu-tarafindan-insan-haklari-gunu-kapsaminda-bir-dizi-ziyaret-gerceklestirdi": {
    "first_seen": "2026-12-07T00:26:04+03:00",
    "kaynak": "Kocaeli",
    "title": "04.12.2026 Kocaeli İl İnsan Hakları Kurulu Tarafından “İnsan Hakları Günü” Kapsamında Bir Dizi Ziyaret Gerçekleştirdi"
   },
+  "https://kocaeli.gov.tr/kocaeli-valiligi-il-emniyet-mudurlugu-ve-il-jandarma-komutanligi-uyusturucu-ile-mucadele-basin-duyurusu-30112026-06122026": {
+   "first_seen": "2026-12-07T15:12:25+03:00",
+   "kaynak": "Kocaeli",
+   "title": "07 Ara Kocaeli Valiliği İl Emniyet Müdürlüğü ve İl Jandarma Komutanlığı (Uyuşturucu ile Mücadele) Basın Duyurusu 30.11.2026-06.12.2026"
+  },
+  "https://kocaeli.gov.tr/kocaelide-kuvvetli-kar-yagisi-bekleniyor": {
+   "first_seen": "2026-12-07T15:12:25+03:00",
+   "kaynak": "Kocaeli",
+   "title": "Kocaeli'de Kuvvetli Kar Yağışı Bekleniyor!"
+  },
+  "https://kocaeli.gov.tr/kocaelide-yerel-kuvvetli-yagisslara-dikkat": {
+   "first_seen": "2026-12-07T15:12:25+03:00",
+   "kaynak": "Kocaeli",
+   "title": "Kocaeli’de Yerel Kuvvetli Yağışlara Dikkat!"
+  },
+  "https://kocaeli.gov.tr/kocaeliyi-kesfet": {
+   "first_seen": "2026-12-07T15:12:25+03:00",
+   "kaynak": "Kocaeli",
+   "title": "Kültür | Turizm Kocaeliyi Keşfet..."
+  },
+  "https://kocaeli.gov.tr/kuvvetli-kar-yagisi-ve-olumsuz-hava-kosullarina-karsi-dikkatli-ve-tedbirli-olalim": {
+   "first_seen": "2026-12-07T15:12:25+03:00",
+   "kaynak": "Kocaeli",
+   "title": "Kuvvetli Kar Yağışı ve Olumsuz Hava Koşullarına Karşı Dikkatli ve Tedbirli Olalım"
+  },
+  "https://kocaeli.gov.tr/mustafa-kemalin-basin-toplantisina-ev-sahipligi-yapan-muze": {
+   "first_seen": "2026-12-07T15:12:25+03:00",
+   "kaynak": "Kocaeli",
+   "title": "Kültür | Tarih Av Köşkü Saray Müzesi (Kasr-ı Hümayun)"
+  },
   "https://kocaeli.gov.tr/tarim-ve-kirsal-kalkinmayi-destekleme-kurumu-ipard-iii-donemi-12-basvuru-cagri-ilani": {
    "first_seen": "2026-12-07T00:26:04+03:00",
    "kaynak": "Kocaeli",
    "title": "Tarım ve Kırsal Kalkınmayı Destekleme Kurumu IPARD III Dönemi 12. Başvuru Çağrı İlanı"
+  },
+  "https://kocaeli.gov.tr/trafik-tedbiri-basin-duyurusu-06122026": {
+   "first_seen": "2026-12-07T15:12:25+03:00",
+   "kaynak": "Kocaeli",
+   "title": "Trafik Tedbiri Basın Duyurusu !"
   },
   "https://kocaeli.gov.tr/turkiye-muhtarlar-konfederasyonu-genel-baskani-kadir-delibaltadan-vali-ilhami-aktasa-ziyaret": {
    "first_seen": "2026-12-07T00:26:04+03:00",
@@ -189,10 +358,30 @@
    "kaynak": "Kocaeli",
    "title": "04.12.2026 Vali İlhami Aktaş'tan Türkiye Muharip Gaziler Derneği Darıca Şubesi’ne Ziyaret"
   },
+  "https://kocaeli.gov.tr/valimiz-sayin-ilhami-aktasin-3-aralik-dunya-engelliler-gunu-mesaji2026": {
+   "first_seen": "2026-12-07T15:12:25+03:00",
+   "kaynak": "Kocaeli",
+   "title": "Valimiz Sayın İlhami AKTAŞ'ın 3 Aralık Dünya Engelliler Günü Mesajı"
+  },
+  "https://kocaeli.gov.tr/valimiz-sayin-ilhami-aktasin-5-aralik-dunya-kadin-haklari-gunu-mesaji26": {
+   "first_seen": "2026-12-07T15:12:25+03:00",
+   "kaynak": "Kocaeli",
+   "title": "Valimiz Sayın İlhami AKTAŞ'ın 5 Aralık Dünya Kadın Hakları Günü Mesajı"
+  },
   "https://sakarya.gov.tr/2026-yili-merkez-ve-tasra-teskilatinda-calistirilmak-uzere-4b-sozlesmeli-personel-alimina-iliskin-sozlu-sinav-duyurusu-merkezicerik": {
    "first_seen": "2026-12-07T00:26:13+03:00",
    "kaynak": "Sakarya",
    "title": "2026 YILI MERKEZ VE TAŞRA TEŞKİLATINDA ÇALIŞTIRILMAK ÜZERE 4/B SÖZLEŞMELİ PERSONEL ALIMINA İLİŞKİN SÖZLÜ SINAV DUYURUSU"
+  },
+  "https://sakarya.gov.tr/2026-yili-merkez-ve-tasra-teskilatinda-calistirilmak-uzere-4b-sozlesmeli-personel-alimina-iliskin-sozlu-sinav-duyurusu7-merkezicerik": {
+   "first_seen": "2026-12-07T15:13:03+03:00",
+   "kaynak": "Sakarya",
+   "title": "07 Ara 2026 Yılı Merkez ve Taşra Teşkilatında Çalıştırılmak Üzere 4/B Sözleşmeli Personel Alımına İlişkin Sözlü Sınav Duyurusu"
+  },
+  "https://sakarya.gov.tr/acarlar-longozu": {
+   "first_seen": "2026-12-07T15:13:03+03:00",
+   "kaynak": "Sakarya",
+   "title": "Coğrafya | Doğa Acarlar Longozu"
   },
   "https://sakarya.gov.tr/bakanlik-merkez-ve-tasra-teskilati-personeli-gorevde-yukselme-ve-unvan-degisikligi-sinavlari-sinav-giris-belgesi-ile-ilgili-duyuru23-merkezicerik": {
    "first_seen": "2026-12-07T00:26:13+03:00",
@@ -229,30 +418,140 @@
    "kaynak": "Sakarya",
    "title": "Kurban Bayramı Dönüşü Trafik Tedbirlerine İlişkin Duyuru"
   },
+  "https://sakarya.gov.tr/kuzey-marmara-otoyolu-kis-sezonu-hazirlik-ve-degerlendirme-programi-toplantisi-gerceklestirildi-2026": {
+   "first_seen": "2026-12-07T15:13:03+03:00",
+   "kaynak": "Sakarya",
+   "title": "12.11.2026 Kuzey Marmara Otoyolu Kış Sezonu Hazırlık ve Değerlendirme Programı Toplantısı Gerçekleştirildi"
+  },
   "https://sakarya.gov.tr/malatya-valiligi-yatirim-izleme-ve-koordinasyon-baskanligi-arac-satisi-ihale-ilani": {
    "first_seen": "2026-12-07T00:26:13+03:00",
    "kaynak": "Sakarya",
    "title": "Malatya Valiliği Yatırım İzleme Ve Koordinasyon Başkanlığı Araç Satışı İhale İlanı"
+  },
+  "https://sakarya.gov.tr/orhan-cami-ve-uzun-carsi": {
+   "first_seen": "2026-12-07T15:13:03+03:00",
+   "kaynak": "Sakarya",
+   "title": "Kültür | Tarih Orhan Cami ve Uzun Çarşı"
   },
   "https://sakarya.gov.tr/orman-yanginlarina-karsi-kucuk-bir-izmarit-buyuk-bir-felaket-olmasin-projesi": {
    "first_seen": "2026-12-07T00:26:13+03:00",
    "kaynak": "Sakarya",
    "title": "Orman Yangınlarına Karşı \"Küçük Bir İzmarit, Büyük Bir Felaket Olmasın\" Projesi Basın Bülteni"
   },
+  "https://sakarya.gov.tr/sakaryanin-renklerimavi": {
+   "first_seen": "2026-12-07T15:13:03+03:00",
+   "kaynak": "Sakarya",
+   "title": "Coğrafya | Doğa Sakarya'nın Renkleri/Mavi"
+  },
+  "https://sakarya.gov.tr/sakaryanin-renklerituruncu": {
+   "first_seen": "2026-12-07T15:13:03+03:00",
+   "kaynak": "Sakarya",
+   "title": "Coğrafya | Doğa Sakarya'nın Renkleri/Turuncu"
+  },
+  "https://sakarya.gov.tr/sakaryanin-yesili": {
+   "first_seen": "2026-12-07T15:13:03+03:00",
+   "kaynak": "Sakarya",
+   "title": "Coğrafya | Doğa Sakarya'nın Renkleri/Yeşil"
+  },
+  "https://sakarya.gov.tr/vali-dogan-ogretmenler-gunu-munasebetiyle-duzenlenen-yemek-programina-katildi": {
+   "first_seen": "2026-12-07T15:13:03+03:00",
+   "kaynak": "Sakarya",
+   "title": "24.11.2026 Vali Doğan, Öğretmenler Günü Münasebetiyle Düzenlenen Yemek Programına Katıldı"
+  },
+  "https://sakarya.gov.tr/vali-dogan-ogretmenler-gunu-ozel-konserine-katildi": {
+   "first_seen": "2026-12-07T15:13:03+03:00",
+   "kaynak": "Sakarya",
+   "title": "23.11.2026 Vali Doğan Öğretmenler Günü Özel Konserine Katıldı"
+  },
+  "https://sakarya.gov.tr/vali-dogan-ogretmenler-gunu-programina-katildi-2026": {
+   "first_seen": "2026-12-07T15:13:03+03:00",
+   "kaynak": "Sakarya",
+   "title": "24.11.2026 Vali Doğan Öğretmenler Günü Programına Katıldı"
+  },
+  "https://sakarya.gov.tr/valimiz-sayin-ekrem-canalp-gorevine-basladi": {
+   "first_seen": "2026-12-07T15:13:03+03:00",
+   "kaynak": "Sakarya",
+   "title": "04.12.2026 Valimiz Sayın Ekrem Canalp Görevine Başladı"
+  },
+  "https://sakarya.gov.tr/valimiz-sayin-rahmi-dogan-torenle-ugurlandi": {
+   "first_seen": "2026-12-07T15:13:03+03:00",
+   "kaynak": "Sakarya",
+   "title": "01.12.2026 Valimiz Sayın Rahmi Doğan Törenle Uğurlandı"
+  },
+  "https://sakarya.gov.tr/valimiz-sayin-rahmi-doganin-24-kasim-ogretmenler-gunu-kutlama-mesaji": {
+   "first_seen": "2026-12-07T15:13:03+03:00",
+   "kaynak": "Sakarya",
+   "title": "Valimiz Sayın Rahmi Doğan'ın \"24 Kasım Öğretmenler Günü\" Kutlama Mesajı"
+  },
+  "https://sakarya.gov.tr/valimiz-sayin-rahmi-doganin-turkiye-cumhuriyetinin-kurucusu-gazi-mustafa-kemal-ataturkun-ebediyete-irtihalinin-88-yil-donumu-anma-mesaji": {
+   "first_seen": "2026-12-07T15:13:03+03:00",
+   "kaynak": "Sakarya",
+   "title": "Valimiz Sayın Rahmi Doğan’ın \"Türkiye Cumhuriyeti’nin Kurucusu Gazi Mustafa Kemal Atatürk’ün Ebediyete İrtihalinin 88. Yıl Dönümü Anma Mesajı\""
+  },
+  "https://yalova.gov.tr/11-kasim-milli-agaclandirma-gununde-yalovada-3-bin-500-fidan-toprakla-bulusturuldu": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "11.11.2026 11 Kasım Milli Ağaçlandırma Günü’nde Yalova’da 3 Bin 500 Fidan Toprakla Buluşturuldu"
+  },
   "https://yalova.gov.tr/2026-yili-merkez-ve-tasra-teskilatinda-calistirilmak-uzere-4b-sozlesmeli-personel-alimina-iliskin-sozlu-sinav-duyurusu-merkezicerik": {
    "first_seen": "2026-12-07T00:26:15+03:00",
    "kaynak": "Yalova",
    "title": "2026 YILI MERKEZ VE TAŞRA TEŞKİLATINDA ÇALIŞTIRILMAK ÜZERE 4/B SÖZLEŞMELİ PERSONEL ALIMINA İLİŞKİN SÖZLÜ SINAV DUYURUSU"
+  },
+  "https://yalova.gov.tr/2026-yili-merkez-ve-tasra-teskilatinda-calistirilmak-uzere-4b-sozlesmeli-personel-alimina-iliskin-sozlu-sinav-duyurusu7-merkezicerik": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "07 Ara 2026 Yılı Merkez ve Taşra Teşkilatında Çalıştırılmak Üzere 4/B Sözleşmeli Personel Alımına İlişkin Sözlü Sınav Duyurusu"
+  },
+  "https://yalova.gov.tr/altinova-tersaneler-bolgesinde-patlama-hakkinda": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "Altınova Tersaneler Bölgesi'nde Meydana Gelen Patlama Hakkında"
+  },
+  "https://yalova.gov.tr/ataturk-kosku": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "Kültür | Turizm Atatürk Köşkü"
   },
   "https://yalova.gov.tr/bakanlik-merkez-ve-tasra-teskilati-personeli-gorevde-yukselme-ve-unvan-degisikligi-sinavlari-sinav-giris-belgesi-ile-ilgili-duyuru23-merkezicerik": {
    "first_seen": "2026-12-07T00:26:15+03:00",
    "kaynak": "Yalova",
    "title": "BAKANLIK MERKEZ VE TAŞRA TEŞKİLATI PERSONELİ GÖREVDE YÜKSELME VE ÜNVAN DEĞİŞİKLİĞİ SINAVLARI SINAV GİRİŞ BELGESİ İLE İLGİLİ DUYURU"
   },
+  "https://yalova.gov.tr/basin-aciklamasi-20261": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "BASIN AÇIKLAMASI (2026/1)"
+  },
+  "https://yalova.gov.tr/basin-aciklamasi-20262": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "BASIN AÇIKLAMASI (2026/2)"
+  },
+  "https://yalova.gov.tr/basin-aciklamasi-orman-yangini-hakkinda": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "29 Tem BASIN AÇIKLAMASI: ORMAN YANGINI HAKKINDA"
+  },
+  "https://yalova.gov.tr/basin-acikljamasi": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "20 Kas BASIN AÇIKLAMASI"
+  },
+  "https://yalova.gov.tr/deprem-bolgesine-yardim-ekibi-gonderildi": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "Deprem Bölgesine Yardım Ekibi Gönderildi"
+  },
   "https://yalova.gov.tr/fahri-trafik-mufettislerine-yonetlik-kasim-ayi-toplantisi": {
    "first_seen": "2026-12-07T00:26:15+03:00",
    "kaynak": "Yalova",
    "title": "Fahri Trafik Müfettişlerine Yönetlik KASIM Ayı Toplantısı"
+  },
+  "https://yalova.gov.tr/gazi-mustafa-kemal-ataturk-ebediyete-irtihalinin-88-yil-donumunde-rahmet-minnet-ve-saygiyla-anildi": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "10.11.2026 Gazi Mustafa Kemal Atatürk, Ebediyete İrtihalinin 88. Yıl Dönümünde Rahmet, Minnet ve Saygıyla Anıldı"
   },
   "https://yalova.gov.tr/gorevde-yukselme-ve-unvan-degisikligi-yazili-sinavlarina-katilmaya-hak-kazanan-adaylarin-dikkatine-merkezicerik": {
    "first_seen": "2026-12-07T00:26:15+03:00",
@@ -279,15 +578,85 @@
    "kaynak": "Yalova",
    "title": "İL UMUMİ HIFZISSIHHA MECLİSİ KARARI 10"
   },
+  "https://yalova.gov.tr/kurumlar/yalova.gov.tr/icerik/toplanti_gosteri_yuruyus/toplanti_gosteri_guzegah.pdf": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "Toplantı ve Gösteri Yürüyüşleri Güzergahı"
+  },
+  "https://yalova.gov.tr/mesleki-ve-teknik-egitimde-turkiye-yuzyili-maarif-modeli-yonetici-egitici-egitimi-kursu-yalovada-basladi": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "24.11.2026 Mesleki ve Teknik Eğitimde Türkiye Yüzyılı Maarif Modeli Yönetici Eğitici Eğitimi Kursu Yalova’da Başladı"
+  },
+  "https://yalova.gov.tr/ogretmen-mehtap-dede-sag-bulundu": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "Öğretmen Mehtap DEDE Sağ Bulundu"
+  },
   "https://yalova.gov.tr/tablet-basimkapsul-dolum-makinelerinin-takip-ve-kontrolu-genel-emir": {
    "first_seen": "2026-12-07T00:26:15+03:00",
    "kaynak": "Yalova",
    "title": "Tablet Basım/Kapsül Dolum Makinelerinin Takip ve Kontrolü (Genel Emir)"
   },
+  "https://yalova.gov.tr/tarihi-cinarli-yol": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "Coğrafya | Doğa Tarihi Çınarlı Yol"
+  },
+  "https://yalova.gov.tr/tarihi-eserleri-dogal-guzellikleri-ve-kulturuyle-yalova": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "Kültür | Tarih Tarihi Eserleri Doğal Güzellikleri Ve Kültürüyle Yalova"
+  },
   "https://yalova.gov.tr/taziye-mesaji": {
    "first_seen": "2026-12-07T00:26:15+03:00",
    "kaynak": "Yalova",
    "title": "Mesai Arkadaşımız Nüvit DURAN’ın Annesi Ayşe Gülay ÖZTAMUR Vefat Etti"
+  },
+  "https://yalova.gov.tr/termal05-03-2010": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "Kültür | Turizm Termal"
+  },
+  "https://yalova.gov.tr/universitemizde-huzur-ve-guvenlik-koordinasyon-toplantisi-gerceklestirildi": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "12.11.2026 2026-2027 Eğitim-Öğretim Yılı Bahar Dönemi Öncesinde Üniversite Güvenliği Koordinasyon Toplantısı Gerçekleştirildi"
+  },
+  "https://yalova.gov.tr/valimiz-cobankale-ve-hersek-deltasi-kazilarina-yonelik-is-birligi-protokolunu-imzaladi": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "20.11.2026 Yalova’nın Tarihî ve Kültürel Mirasının Korunması İçin İş Birliği Protokolü İmzalandı"
+  },
+  "https://yalova.gov.tr/valimiz-dr-ahmet-hamdi-usta-armutluda-zeytin-hasat-programina-katildi": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "18.11.2026 Valimiz Dr. Ahmet Hamdi Usta, Armutlu’da Zeytin Hasat Programına Katıldı"
+  },
+  "https://yalova.gov.tr/valimiz-dr-ahmet-hamdi-ustadan-engelli-bireylere-ev-ziyareti": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "Valimiz Dr. Ahmet Hamdi Usta'dan Engelli Bireylere Ev Ziyareti"
+  },
+  "https://yalova.gov.tr/valimiz-dr-ahmet-hamdi-ustadan-yerel-basin-temsilcilerine-ziyaret": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "Valimiz Dr. Ahmet Hamdi Usta’dan Yerel Basın Temsilcilerine Ziyaret"
+  },
+  "https://yalova.gov.tr/yalovada-ciftcilere-fide-ve-organik-gubre-destegi-saglandi": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "13.11.2026 Çiftçilere Fide ve Organik Gübre Desteği Sağlandı"
+  },
+  "https://yalova.gov.tr/yalovada-dunya-balikcilik-gunu-kutlandi": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "26.11.2026 Yalova’da Dünya Balıkçılık Günü Kutlandı"
+  },
+  "https://yalova.gov.tr/yuruyen-kosk": {
+   "first_seen": "2026-12-07T15:13:08+03:00",
+   "kaynak": "Yalova",
+   "title": "Kültür | Turizm Yürüyen Köşk"
   }
  }
 }
