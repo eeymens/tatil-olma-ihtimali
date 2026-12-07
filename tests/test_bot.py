@@ -304,7 +304,7 @@ class TestWatcherFlow(TempData):
             {"ad": "Kocaeli", "birincil": True, "sayfalar": ["k"]},
             {"ad": "İstanbul", "sayfalar": ["i"]}]), mgm=dict(CFG["mgm"], aktif=False))
         with mock.patch.object(watcher, "fetch_source",
-                               side_effect=lambda src, v: (list(pages[src["ad"]]), [])), \
+                               side_effect=lambda src, v: ([{"sayfa": "liste", **i} for i in pages[src["ad"]]], [])), \
              mock.patch.object(watcher, "fetch_body",
                                return_value="Yarın eğitime 1 (bir) gün ara verilmiştir"), \
              mock.patch.object(watcher, "load_config", return_value=cfg), \
@@ -322,6 +322,20 @@ class TestWatcherFlow(TempData):
             n = len(self.sent)
             watcher.main()
             self.assertEqual(len([s for s in self.sent[n:] if s[0] == "sendMessage"]), 0)
+
+            # kaynağa sonradan yeni bir liste sayfası eklendi: eski duyuruları bildirmemeli
+            pages["Kocaeli"].append({"url": "https://www.kocaeli.gov.tr/kar-tatili-eski",
+                                     "title": "Kar Tatili Basın Duyurusu",
+                                     "sayfa": "basin-aciklamalari"})
+            n = len(self.sent)
+            watcher.main()
+            self.assertEqual(len([s for s in self.sent[n:] if s[0] == "sendMessage"]), 0)
+            # aynı sayfada sonradan çıkan duyuru ise bildirilmeli
+            pages["Kocaeli"].append({"url": "https://www.kocaeli.gov.tr/kar-tatili-yeni",
+                                     "title": "Kar Tatili Basın Duyurusu (yeni)",
+                                     "sayfa": "basin-aciklamalari"})
+            watcher.main()
+            self.assertTrue(any("Kar Tatili Basın Duyurusu (yeni)" in t for t in self.texts()))
 
 
 if __name__ == "__main__":

@@ -138,7 +138,7 @@ def fetch_source(src: dict, vcfg: dict) -> tuple[list[dict], list[str]]:
             if not parsed:
                 errors.append(f"{url}: sayfa geldi ama hiç duyuru linki çıkmadı")
             for it in parsed:
-                items.setdefault(canonical(it["url"]), it)
+                items.setdefault(canonical(it["url"]), {**it, "sayfa": url})
         except Exception as e:  # noqa: BLE001 - çökmesin, logla geç
             log.warning("[%s] %s çekilemedi: %s", src["ad"], url, e)
             errors.append(f"{url}: {type(e).__name__}: {e}")
@@ -171,12 +171,23 @@ def check_source(s: dict, src: dict, vcfg: dict, cfg: dict, budget: list[int]) -
     ss["consecutive_failures"] = 0
     ss["failure_alert_sent"] = False
 
+    # Kaynağın ya da kaynağa sonradan eklenen bir sayfanın ilk turu: oradaki mevcut
+    # duyuruları bildirmeden kaydet (yoksa eski bir "kar tatili" duyurusu yeni sanılır).
+    ready = set(ss.get("hazir_sayfalar", []))
+    fresh_pages = {it["sayfa"] for it in items} - ready if ss["initialized"] else None
+    seeded = 0
+    for it in items:
+        key = canonical(it["url"])
+        if key in s["seen"]:
+            continue
+        if fresh_pages is None or it["sayfa"] in fresh_pages:
+            s["seen"][key] = {"title": it["title"], "first_seen": stamp, "kaynak": src["ad"]}
+            seeded += 1
+    ss["hazir_sayfalar"] = sorted(ready | {it["sayfa"] for it in items})
+    if seeded:
+        log.info("[%s] yeni sayfa(lar)ın %d mevcut öğesi sessizce kaydedildi.", src["ad"], seeded)
     if not ss["initialized"]:
-        for it in items:
-            s["seen"][canonical(it["url"])] = {"title": it["title"], "first_seen": stamp,
-                                               "kaynak": src["ad"]}
         ss["initialized"] = True
-        log.info("[%s] ilk çalışma: %d mevcut öğe sessizce kaydedildi.", src["ad"], len(items))
         return
 
     strong = vcfg["guclu_ifadeler"]
