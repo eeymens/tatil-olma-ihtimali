@@ -1,0 +1,38 @@
+name: Ara sertifika bul
+
+# Bakım aracı: ara sertifikasını göndermeyen bir site için (ör. istanbul.gov.tr)
+# eksik ara sertifikayı, sitenin sertifikasındaki "CA Issuers" adresinden indirir,
+# zincirin sistemdeki kök sertifikalarla doğrulandığını kontrol eder ve PEM'i loga yazar.
+on:
+  workflow_dispatch:
+    inputs:
+      host:
+        description: "Alan adı"
+        required: true
+        type: string
+        default: "www.istanbul.gov.tr"
+
+jobs:
+  bul:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HOST: ${{ inputs.host }}
+    steps:
+      - name: Sertifika zincirini incele
+        run: |
+          set -euo pipefail
+          echo | openssl s_client -connect "$HOST:443" -servername "$HOST" -showcerts 2>/dev/null > chain.txt || true
+          echo "== Sitenin gönderdiği sertifika sayısı: $(grep -c 'BEGIN CERTIFICATE' chain.txt)"
+          openssl x509 -in chain.txt -out leaf.pem
+          openssl x509 -in leaf.pem -noout -subject -issuer -enddate
+          AIA=$(openssl x509 -in leaf.pem -noout -ext authorityInfoAccess | grep -o 'CA Issuers - URI:[^ ]*' | head -1 | sed 's/CA Issuers - URI://')
+          echo "== CA Issuers: $AIA"
+          curl -sSfL "$AIA" -o inter.bin
+          openssl x509 -inform DER -in inter.bin -out inter.pem 2>/dev/null || openssl x509 -in inter.bin -out inter.pem
+          echo "== Ara sertifika:"
+          openssl x509 -in inter.pem -noout -subject -issuer -enddate -fingerprint -sha256
+          echo "== Doğrulama (sistem kökleri + bu ara sertifika):"
+          openssl verify -untrusted inter.pem leaf.pem
+          echo "== PEM"
+          cat inter.pem
