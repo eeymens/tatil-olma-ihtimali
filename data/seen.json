@@ -21,7 +21,7 @@
    "initialized": true
   },
   "İstanbul": {
-   "consecutive_failures": 1,
+   "consecutive_failures": 2,
    "failure_alert_sent": false,
    "initialized": false
   }
