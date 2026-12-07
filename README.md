@@ -4,7 +4,7 @@ Tamamen GitHub Actions üzerinde çalışan bir Telegram botu:
 
 | Ne | Ne zaman | Ne yapar |
 |---|---|---|
-| **Akşam tahmini** | Her gün 20:00 | Open-Meteo + MGM uyarısıyla yarının **tatil ihtimali %**'sini hesaplar ve gruba **"Yarın tatil mi?"** anketi açar |
+| **Akşam tahmini** | Her gün ~19:45 | 6 ilçenin hava verisi + MGM uyarısıyla yarının **tatil ihtimali %**'sini hesaplar ve gruba **"Yarın tatil mi?"** anketi açar |
 | **Valilik takibi** | 15 dakikada bir | Kocaeli Valiliğinin yeni tatil duyurusunu anında bildirir. Ayrıca **İstanbul, Sakarya, Yalova ve Bursa**'yı erken uyarı için takip eder |
 | **MGM uyarıları** | 15 dakikada bir | Kocaeli için MGM'nin sarı, turuncu ve kırmızı uyarılarını bildirir |
 | **Tahmin oyunu** | Sürekli | Anket cevaplarını toplar. Valilik kararı gelince kimin bildiğini ve puan tablosunu açıklar |
@@ -71,6 +71,30 @@ Repo → **Settings → Secrets and variables → Actions → New repository sec
 
 Test modları `data/` klasörüne dokunmaz.
 
+### 6. Zamanlamayı sağlama al (önemli)
+
+GitHub'ın kendi zamanlayıcısı **güvenilir değil**. İlk gece "15 dakikada bir" çalışması gereken takip 13 saatte sadece 2 kez çalıştı, 20:00 tahmini de 6 saat gecikti. Çözüm, workflow'ları ücretsiz bir dış zamanlayıcıyla tetiklemek:
+
+1. **GitHub token'ı:** GitHub → Settings → Developer settings → **Fine-grained tokens** → Generate new token
+   - Repository access: *Only select repositories* → `tatil-olma-ihtimali`
+   - Permissions → Repository → **Actions: Read and write**
+   - Süre: 1 yıl. Token'ı kopyala.
+2. **[cron-job.org](https://cron-job.org)**'da ücretsiz hesap aç → *Create cronjob*:
+   - URL: `https://api.github.com/repos/eeymens/tatil-olma-ihtimali/actions/workflows/valilik-takibi.yml/dispatches`
+   - Schedule: Every 15 minutes
+   - Advanced → Request method: **POST**
+   - Headers:
+     - `Authorization`: `Bearer <TOKEN>`
+     - `Accept`: `application/vnd.github+json`
+     - `Content-Type`: `application/json`
+   - Request body: `{"ref":"main","inputs":{"test":"false"}}`
+3. Aynısını akşam tahmini için de kur: URL'de `valilik-takibi.yml` yerine `aksam-tahmini.yml`, zamanlama her gün **19:45** (Europe/Istanbul).
+4. cron-job.org'da *Test run* yap. Cevap kodu **204** olmalı ve Actions sekmesinde yeni bir çalışma görünmeli.
+
+GitHub'ın kendi zamanlayıcısı da açık kalıyor. Aynı iş iki kez tetiklenirse sorun olmaz: aynı duyuru tekrar gönderilmez, anket de günde bir kez açılır.
+
+Bir güvenlik önlemi daha var: tahmin işi gecikip gece yarısından sonra çalışırsa, "yarın" yerine **bugünü** tahmin eder. Böylece hedef okul günü kaymaz.
+
 ---
 
 ## Telegram komutları
@@ -94,14 +118,16 @@ Her bileşen 0 ile 1 arasında bir puan alır. Puan "başlangıç" eşiğinde 0,
 
 | Bileşen | Veri | Ağırlık |
 |---|---|---|
-| `kar` | Yarının toplam karı (0.5 → 10 cm) | 0.40 |
-| `buzlanma` | Gece 00–08 arası, sıcaklık ≤ 0.5°C iken düşen yağış (0.2 → 3 mm) | 0.20 |
-| `uyari` | Yarın için MGM uyarısı: sarı 0.4, turuncu 0.8, kırmızı 1.0. Kış hadisesi değilse (rüzgar, yağmur vb.) ×0.6 | 0.20 |
+| `kar` | Yarının toplam karı (0.5 → 10 cm) | 0.35 |
+| `uyari` | Yarın için MGM uyarısı: sarı 0.5, turuncu 0.85, kırmızı 1.0. Kış hadisesi değilse (rüzgar, yağmur vb.) ×0.6 | 0.30 |
+| `buzlanma` | Gece 00–08 arası, sıcaklık ≤ 0.5°C iken düşen yağış (0.2 → 3 mm) | 0.15 |
 | `don` | Gece minimum sıcaklığı (+2 → −5°C) | 0.10 |
 | `ruzgar` | Gece en yüksek rüzgar hamlesi (40 → 80 km/s) | 0.05 |
 | `yagis` | Toplam yağış, sağanak tatilleri için (10 → 40 mm) | 0.05 |
 
-MGM'ye ulaşılamazsa `uyari` bileşeni hesaptan çıkarılır ve kalan ağırlıklar yeniden ölçeklenir. Hepsi `config.json` → `tahmin` altında.
+- **Hava verisi 6 ilçeden** (İzmit, Kartepe, Gebze, Kandıra, Gölcük, Karamürsel) tek istekte çekilir ve her özellik için **en kötü ilçe** alınır. Valilik il geneli için karar veriyor, İzmit merkezde kar yokken yüksek ilçelerde olabilir. Noktalar `config.json` → `konum.noktalar` altında.
+- **Kış uyarısı tabanı:** MGM kar, buzlanma ya da soğuk için uyarı verdiyse ihtimal sarıda **%50**, turuncuda **%75**, kırmızıda **%90**'ın altına inmez (`kis_uyarisi_taban_pct`). Bu kural 7 Aralık 2026'dan çıktı: İzmit merkezin verisi kar göstermezken valilik MGM'nin kuvvetli kar beklentisiyle tatil etti.
+- MGM'ye ulaşılamazsa `uyari` bileşeni hesaptan çıkarılır ve kalan ağırlıklar yeniden ölçeklenir. Hepsi `config.json` → `tahmin` altında.
 
 ### Tahmin oyunu
 
@@ -120,10 +146,11 @@ Bilinmesi gereken bir sınırlama: Telegram oyların ne zaman verildiğini bildi
 - Her okul günü akşam tahmininin bütün girdileri `data/history.csv`'ye yazılır. Gerçekleşen sonuç da oyunla aynı mekanizmayla `etiket` sütununa işlenir.
 - Her pazar `model.py` lojistik regresyon eğitir. Kural tabanlı skorla karşılaştırmak için leave-one-out yöntemiyle isabet ve Brier skoru hesaplar.
 - En az 20 etiketli gün ve en az 3 tatil günü birikince eğitim başlar. Model kurallardan iyiyse akşam mesajında *"🤖 Öğrenen model: %X"* satırı çıkar ve oyunda bot modelin tahminini oynar.
-- `history.csv` elle düzenlenebilir. Geçmiş kışlardan bildiğin günleri ekleyerek modeli hızlandırabilirsin.
+- **Geçmiş gün eklemek için** Actions → **Geçmiş veri ekle** workflow'unu çalıştır. Tarih(ler)i, tatil olup olmadığını ve varsa o günkü MGM uyarısını gir. Open-Meteo'nun tahmin arşivinden o günün verisi çekilip etiketiyle `history.csv`'ye yazılır. Geçmiş kışlardaki tatil günlerini ve normal günleri ekleyerek modeli hızlandırabilirsin.
 
 ### Valilik takibi
 
+- Her valiliğin **ana sayfası** da takip ediliyor. 7 Aralık kar tatili kararı "Kar Tatili Basın Duyurusu" olarak yayımlandı ve `/duyurular` ile `/haberler` listelerinin hiçbirinde görünmedi, bu yüzden ilk sürüm onu kaçırdı.
 - Parser bilerek tek bir CSS sınıfına bağlı değil. `header`, `nav` ve `footer` atılır, kalan içerikte aynı siteye giden ve başlık uzunluğunda metni olan her link duyuru sayılır. Bütün valilik siteleri aynı altyapıyı kullandığı için komşu illerde de aynı parser çalışır.
 - Eşleşme Türkçe karakterlere duyarsız ve kelimeler arasında boşluk tanıyor: `"eğitime ara"` ifadesi **"EĞİTİME 1 (BİR) GÜN ARA VERİLMİŞTİR"** başlığını da yakalar.
   - `guclu_ifadeler`: başlıkta ve duyuru metninde aranır.
@@ -145,7 +172,7 @@ MGM'nin MeteoUYARI haritasını besleyen servis (`servis.mgm.gov.tr`) **resmi ol
 
 ## Bilinmesi gerekenler
 
-- GitHub'ın zamanlanmış çalışmaları dakikası dakikasına değildir, 5–20 dakika gecikebilir.
+- GitHub'ın zamanlayıcısı saatlerce gecikebiliyor ya da çalışmaları atlayabiliyor. Bu yüzden **6. adımdaki cron-job.org kurulumu** fiilen zorunlu.
 - Repoda 60 gün hiç aktivite olmazsa GitHub zamanlanmış workflow'ları kapatır. Yaz tatilinde kapanırsa kış başında Actions sekmesinden tekrar aç.
 - Bazı devlet siteleri yurt dışı IP'lerini zaman zaman yavaşlatıyor ya da engelliyor. GitHub sunucuları da yurt dışında. Kalıcı bir sorun olursa hata uyarısı seni haberdar eder.
 - X/Twitter kazınmıyor.
@@ -154,7 +181,7 @@ MGM'nin MeteoUYARI haritasını besleyen servis (`servis.mgm.gov.tr`) **resmi ol
 
 ```bash
 pip install -r requirements.txt
-python -m unittest discover tests        # ağ gerektirmez (14 test)
+python -m unittest discover tests        # ağ gerektirmez (17 test)
 
 export TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=...
 python forecast.py --test

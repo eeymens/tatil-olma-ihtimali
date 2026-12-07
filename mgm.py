@@ -138,10 +138,10 @@ def summarize(alerts: list[dict]) -> dict:
             "hazards": hazards}
 
 
-def tomorrow_summary(cfg: dict) -> dict | None:
-    """Akşam tahmini için yarının uyarı özeti. Erişilemezse None (skor bu bileşensiz hesaplanır)."""
+def tomorrow_summary(cfg: dict, which: str = "yarin") -> dict | None:
+    """Akşam tahmini için hedef günün uyarı özeti. Erişilemezse None (skor bu bileşensiz hesaplanır)."""
     try:
-        alerts, _ = fetch_day("yarin", cfg)
+        alerts, _ = fetch_day(which, cfg)
         return summarize(alerts)
     except Exception as e:  # noqa: BLE001
         log.warning("MGM uyarıları alınamadı: %s", e)

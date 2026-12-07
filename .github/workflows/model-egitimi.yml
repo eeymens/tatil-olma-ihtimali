@@ -3,7 +3,7 @@ name: Model eğitimi
 on:
   schedule:
     # Her pazar 09:00 (Türkiye) — sezon dışında da çalışır, veri yoksa sadece admin'e not düşer
-    - cron: "0 6 * * 0"
+    - cron: "17 6 * * 0"
   workflow_dispatch:
     inputs:
       test:

@@ -18,16 +18,41 @@ from common import (http_get, is_school_day, load_config, log, now_tr, send_tele
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 
 
-def fetch_weather(cfg: dict) -> dict:
+HOURLY = "temperature_2m,precipitation,snowfall,wind_speed_10m,wind_gusts_10m"
+DAILY = "snowfall_sum,precipitation_sum,temperature_2m_min,temperature_2m_max"
+
+
+def points(cfg: dict) -> list[dict]:
     k = cfg["konum"]
+    return k.get("noktalar") or [{"ad": k["ad"], "enlem": k["enlem"], "boylam": k["boylam"]}]
+
+
+def fetch_weather(cfg: dict, url: str = OPEN_METEO_URL, **extra) -> list[dict]:
+    """Tüm noktalar için tek istekte veri çeker; nokta başına bir yanıt listesi döner."""
+    pts = points(cfg)
     params = {
-        "latitude": k["enlem"], "longitude": k["boylam"], "timezone": k["saat_dilimi"],
-        "forecast_days": 3,
-        "daily": "snowfall_sum,precipitation_sum,temperature_2m_min,temperature_2m_max",
-        "hourly": "temperature_2m,precipitation,snowfall,wind_speed_10m,wind_gusts_10m",
-        "wind_speed_unit": "kmh",
+        "latitude": ",".join(str(p["enlem"]) for p in pts),
+        "longitude": ",".join(str(p["boylam"]) for p in pts),
+        "timezone": cfg["konum"]["saat_dilimi"],
+        "daily": DAILY, "hourly": HOURLY, "wind_speed_unit": "kmh",
+        **({"forecast_days": 3} if not extra else extra),
     }
-    return http_get(OPEN_METEO_URL, params=params, timeout=30).json()
+    data = http_get(url, params=params, timeout=30).json()
+    return data if isinstance(data, list) else [data]
+
+
+def worst_case(per_point: list[dict], names: list[str]) -> dict:
+    """Valilik il geneli için karar veriyor: her özellikte en kötü ilçeyi al."""
+    agg = dict(per_point[0])
+    for k in ("snow_cm", "precip_mm", "tmax", "night_precip_mm", "night_icy_mm",
+              "night_snow_cm", "night_wind_max", "night_gust_max"):
+        agg[k] = max(w[k] for w in per_point)
+    for k in ("tmin", "night_tmin"):
+        agg[k] = min(w[k] for w in per_point)
+    i = max(range(len(per_point)), key=lambda j: per_point[j]["snow_cm"])
+    agg["kar_nokta"] = names[i]
+    agg["izmit_snow_cm"] = per_point[0]["snow_cm"]
+    return agg
 
 
 def _num(x, default=0.0) -> float:
@@ -91,7 +116,15 @@ def score(w: dict, cfg: dict) -> tuple[int, dict]:
         comps["uyari"] = e["uyari_puanlari"][str(lv)] * (1.0 if w.get("uyari_kis") else 0.6)
     total_w = sum(a[k] for k in comps) or 1.0
     contrib = {k: a[k] * comps[k] / total_w for k in comps}
-    return round(sum(contrib.values()) * 100), contrib
+    pct = round(sum(contrib.values()) * 100)
+    # MGM kış uyarısı (kar/buzlanma/soğuk) verdiyse ihtimal bunun altına inmesin:
+    # 7 Aralık 2026'da model %8 derken valilik MGM'nin kar uyarısıyla tatil etti.
+    if lv and w.get("uyari_kis"):
+        floor = cfg["tahmin"].get("kis_uyarisi_taban_pct", {}).get(str(lv), 0)
+        if floor > pct:
+            contrib["uyari"] += (floor - pct) / 100
+            pct = floor
+    return pct, contrib
 
 
 def reason(w: dict, pct: int, contrib: dict) -> str:
@@ -113,13 +146,20 @@ def reason(w: dict, pct: int, contrib: dict) -> str:
     return f"{metin[0].upper()}{metin[1:]}; {son}"
 
 
+def target_date(now):
+    """Normalde yarın. GitHub zamanlaması gecikip iş gece yarısından sonra çalışırsa
+    (6 Aralık'ta 20:00 işi 02:09'da çalıştı) hedef yine aynı okul günü, yani bugün olsun."""
+    return now.date() if now.hour < 12 else (now + timedelta(days=1)).date()
+
+
 def compute(cfg: dict) -> dict:
     """Yarın için tüm hesap. Hata fırlatabilir (hava verisi yoksa)."""
-    tomorrow = (now_tr() + timedelta(days=1)).date()
+    tomorrow = target_date(now_tr())
     t = cfg["tahmin"]
-    w = extract_day(fetch_weather(cfg), tomorrow.isoformat(), t["gece_baslangic_saat"],
-                    t["gece_bitis_saat"], t["esikler"]["buzlanma_sicaklik_c"])
-    ms = mgm.tomorrow_summary(cfg)
+    per = [extract_day(d, tomorrow.isoformat(), t["gece_baslangic_saat"], t["gece_bitis_saat"],
+                       t["esikler"]["buzlanma_sicaklik_c"]) for d in fetch_weather(cfg)]
+    w = worst_case(per, [p["ad"] for p in points(cfg)])
+    ms = mgm.tomorrow_summary(cfg, "bugun" if tomorrow == now_tr().date() else "yarin")
     w["uyari_seviye"] = None if ms is None else ms["level"]
     w["uyari_kis"] = bool(ms and ms["winter"])
     w["uyari_hadise"] = ", ".join(ms["hazards"]) if ms else ""
@@ -139,12 +179,15 @@ def bot_vote(res: dict) -> tuple[int, int]:
 def build_message(res: dict, cfg: dict, test: bool) -> str:
     w, pct, d = res["w"], res["pct"], res["date"]
     tarih = tarih_str(d) + ("" if res["school_day"] else " (okul yok)")
+    gun = "Bugün" if d == now_tr().date() else "Yarın"
     emoji = "❄️" if w["snow_cm"] > 0 else ("🧊" if w["night_tmin"] <= 0 else "🌥️")
     bar = "█" * (pct // 10) + "░" * (10 - pct // 10)
     lines = ["🧪 <b>TEST</b> (gerçek veri)"] if test else []
     lines += [
-        f"{emoji} <b>Yarın: {tarih}</b> · {cfg['konum']['ad']}",
-        f"Kar: {w['snow_cm']:.1f} cm · Yağış: {w['precip_mm']:.1f} mm",
+        f"{emoji} <b>{gun}: {tarih}</b> · Kocaeli ({len(points(cfg))} ilçe, en kötü değerler)",
+        (f"Kar: {w['snow_cm']:.1f} cm" + (f" (en çok {w['kar_nokta']}; İzmit {w['izmit_snow_cm']:.1f})"
+          if w.get("kar_nokta") and w["snow_cm"] > 0 and w["kar_nokta"] != "İzmit" else "")
+         + f" · Yağış: {w['precip_mm']:.1f} mm"),
         f"Sıcaklık: {w['tmin']:.0f}° / {w['tmax']:.0f}°",
         f"Gece 00–08: min {w['night_tmin']:.0f}°, rüzgar {w['night_wind_max']:.0f} km/s "
         f"(hamle {w['night_gust_max']:.0f})",

@@ -127,7 +127,7 @@ def find_keywords(text: str, keywords: list[str]) -> list[str]:
     return [k for k in keywords if _phrase_in(words, _tokens(k))]
 
 
-_GUN_RE = re.compile(r"\b(\d{1,2})\s*(?:\(\s*[a-z]+\s*\)\s*)?gun\b")
+_GUN_RE = re.compile(r"\(?\s*(\d{1,2})\s*\)?\s*(?:\(?\s*[a-z]+\s*\)?\s*)?gun\b")
 
 
 def parse_day_count(text: str) -> int:

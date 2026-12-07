@@ -116,13 +116,38 @@ class TestForecast(unittest.TestCase):
                               night_precip=6, gust=50, uyari=2, kis=True)
         self.assertGreaterEqual(heavy, 85)
         mid = self.run_case(precip=4, tmin=-1, tmax=3, night_temp=-1, night_precip=3)
-        self.assertTrue(20 <= mid <= 55, mid)
+        self.assertTrue(10 <= mid <= 55, mid)
         self.assertGreater(self.run_case(uyari=2, kis=True), 10)
 
     def test_mgm_missing_renormalizes(self):
         w = forecast.extract_day(fake_weather(snow=12), "2026-12-07", 0, 8)
         w["uyari_seviye"] = None
         self.assertEqual(forecast.score(w, CFG)[0], 50)  # 0.40 / 0.80
+
+
+class TestForecastV2(unittest.TestCase):
+    def test_worst_case(self):
+        a = forecast.extract_day(fake_weather(snow=0, night_temp=3), "2026-12-07", 0, 8)
+        b = forecast.extract_day(fake_weather(snow=7, night_temp=-3, night_precip=2),
+                                 "2026-12-07", 0, 8)
+        w = forecast.worst_case([a, b], ["İzmit", "Kandıra"])
+        self.assertEqual((w["snow_cm"], w["kar_nokta"], w["izmit_snow_cm"]), (7, "Kandıra", 0))
+        self.assertEqual(w["night_tmin"], -3)
+
+    def test_winter_warning_floor(self):
+        # 7 Aralık 2026 senaryosu: İzmit'te kar yok gibi ama MGM sarı kar uyarısı var
+        w = forecast.extract_day(fake_weather(precip=7, tmin=2, tmax=4, night_temp=3),
+                                 "2026-12-07", 0, 8)
+        w.update({"uyari_seviye": 1, "uyari_kis": True})
+        self.assertEqual(forecast.score(w, CFG)[0], 50)
+        w.update({"uyari_seviye": 2})
+        self.assertEqual(forecast.score(w, CFG)[0], 75)
+        w.update({"uyari_seviye": 2, "uyari_kis": False})  # rüzgar uyarısı: taban yok
+        self.assertLess(forecast.score(w, CFG)[0], 50)
+
+    def test_target_date(self):
+        self.assertEqual(forecast.target_date(datetime(2026, 12, 6, 19, 43, tzinfo=TZ)).day, 7)
+        self.assertEqual(forecast.target_date(datetime(2026, 12, 7, 2, 9, tzinfo=TZ)).day, 7)
 
 
 class TestMGM(unittest.TestCase):

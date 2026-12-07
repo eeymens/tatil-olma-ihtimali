@@ -2,8 +2,9 @@ name: Akşam tahmini
 
 on:
   schedule:
-    # 17:00 UTC = 20:00 Europe/Istanbul (Türkiye'de yaz saati yok, sabit UTC+3)
-    - cron: "0 17 * * *"
+    # 16:43 UTC = 19:43 Türkiye. Saat başı yerine kaydırılmış dakika: GitHub saat başlarında
+    # işleri geciktiriyor (6 Aralık'ta 20:00 işi 02:09'da çalıştı). Türkiye'de yaz saati yok.
+    - cron: "43 16 * * *"
   workflow_dispatch:
     inputs:
       test:
