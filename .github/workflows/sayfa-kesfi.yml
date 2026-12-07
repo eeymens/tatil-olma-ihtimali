@@ -1,0 +1,33 @@
+name: Sayfa keşfi
+
+# Bakım aracı: bir sayfadaki ilgili linkleri Actions loguna yazar.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Sayfa adresi"
+        required: true
+        type: string
+        default: "https://www.kocaeli.gov.tr/"
+      kelimeler:
+        description: "Aranacak kelimeler (boşlukla, boş bırakılabilir)"
+        required: false
+        type: string
+
+jobs:
+  kesif:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      URL: ${{ inputs.url }}
+      KELIMELER: ${{ inputs.kelimeler }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Keşfet
+        # shellcheck disable=SC2086
+        run: python kesif.py "$URL" $KELIMELER
