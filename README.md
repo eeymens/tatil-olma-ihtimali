@@ -150,7 +150,9 @@ Bilinmesi gereken bir sınırlama: Telegram oyların ne zaman verildiğini bildi
 
 ### Valilik takibi
 
-- Her valiliğin **ana sayfası** da takip ediliyor. 7 Aralık kar tatili kararı "Kar Tatili Basın Duyurusu" olarak yayımlandı ve `/duyurular` ile `/haberler` listelerinin hiçbirinde görünmedi, bu yüzden ilk sürüm onu kaçırdı.
+- Her valilikte **ana sayfa**, **`/basin-aciklamalari`** ve **`/duyurular`** takip ediliyor. Kar tatili kararları "Basın Duyurusu" olarak **Basın Açıklamaları** listesinde yayımlanıyor. 7 Aralık 2026 kararı `/duyurular` ve `/haberler`'de hiç görünmedi, ilk sürüm onu bu yüzden kaçırdı.
+- İstanbul Valiliği'nin sitesine şu an bağlanılamıyor: site SSL ara sertifikasını göndermiyor ve Python bunu tarayıcılar gibi kendisi tamamlamıyor. Bu kaynak hata verip duruyor, 5 hatadan sonra sana tek bir uyarı gelir.
+- Yeni bir liste sayfası aramak gerekirse Actions → **Sayfa keşfi** workflow'u, verdiğin sayfadaki ilgili linkleri loga yazar.
 - Parser bilerek tek bir CSS sınıfına bağlı değil. `header`, `nav` ve `footer` atılır, kalan içerikte aynı siteye giden ve başlık uzunluğunda metni olan her link duyuru sayılır. Bütün valilik siteleri aynı altyapıyı kullandığı için komşu illerde de aynı parser çalışır.
 - Eşleşme Türkçe karakterlere duyarsız ve kelimeler arasında boşluk tanıyor: `"eğitime ara"` ifadesi **"EĞİTİME 1 (BİR) GÜN ARA VERİLMİŞTİR"** başlığını da yakalar.
   - `guclu_ifadeler`: başlıkta ve duyuru metninde aranır.

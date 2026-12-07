@@ -127,6 +127,7 @@
         "birincil": true,
         "sayfalar": [
           "https://www.kocaeli.gov.tr/",
+          "https://www.kocaeli.gov.tr/basin-aciklamalari",
           "https://www.kocaeli.gov.tr/duyurular",
           "https://www.kocaeli.gov.tr/haberler"
         ]
@@ -135,6 +136,7 @@
         "ad": "İstanbul",
         "sayfalar": [
           "https://www.istanbul.gov.tr/",
+          "https://www.istanbul.gov.tr/basin-aciklamalari",
           "https://www.istanbul.gov.tr/duyurular"
         ]
       },
@@ -142,6 +144,7 @@
         "ad": "Sakarya",
         "sayfalar": [
           "https://www.sakarya.gov.tr/",
+          "https://www.sakarya.gov.tr/basin-aciklamalari",
           "https://www.sakarya.gov.tr/duyurular"
         ]
       },
@@ -149,6 +152,7 @@
         "ad": "Yalova",
         "sayfalar": [
           "https://www.yalova.gov.tr/",
+          "https://www.yalova.gov.tr/basin-aciklamalari",
           "https://www.yalova.gov.tr/duyurular"
         ]
       },
@@ -156,6 +160,7 @@
         "ad": "Bursa",
         "sayfalar": [
           "https://www.bursa.gov.tr/",
+          "https://www.bursa.gov.tr/basin-aciklamalari",
           "https://www.bursa.gov.tr/duyurular"
         ]
       }
@@ -201,7 +206,10 @@
       "/video-galeri",
       "/site-haritasi",
       "/kvkk",
-      "/rss"
+      "/rss",
+      "/basin-aciklamalari",
+      "/validen-haberler",
+      "/kocaeli-ihale-ilanlari"
     ],
     "min_baslik_uzunlugu": 15,
     "her_calismada_max_detay_sayfasi": 10,
