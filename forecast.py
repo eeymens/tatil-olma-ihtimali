@@ -218,6 +218,11 @@ def main() -> int:
         return 1
 
     log.info("Yarın %s -> %%%d %s", res["date"], res["pct"], res["contrib"])
+    # GitHub'ın kendi zamanlayıcısı ve cron-job.org aynı akşam ikisi de tetikleyebilir:
+    # aynı hedef gün için ikinci kez mesaj atma.
+    if not args.test and game.load().get("son_tahmin") == res["date"].isoformat():
+        log.info("%s için akşam tahmini zaten gönderilmiş, atlanıyor.", res["date"])
+        return 0
     msg = build_message(res, cfg, args.test)
     print(msg)
     send_telegram(msg)
@@ -229,6 +234,9 @@ def main() -> int:
     if res["school_day"]:
         history.upsert(res)
         game.on_forecast(res, cfg)
+    st = game.load()
+    st["son_tahmin"] = res["date"].isoformat()
+    game.save(st)
     return 0
 
 

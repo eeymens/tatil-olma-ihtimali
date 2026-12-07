@@ -1,0 +1,22 @@
+name: Zamanlayıcıyı kur
+
+# Bir kere çalıştırılır: cron-job.org'da botun işlerini kurar/günceller.
+# Gerekli secrets: CRONJOB_API_KEY, GH_DISPATCH_TOKEN (README'deki 6. adım).
+on:
+  workflow_dispatch:
+
+jobs:
+  kur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: cron-job.org işlerini kur
+        env:
+          CRONJOB_API_KEY: ${{ secrets.CRONJOB_API_KEY }}
+          GH_DISPATCH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
+        run: python scripts/zamanlayici_kur.py

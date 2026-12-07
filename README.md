@@ -73,25 +73,25 @@ Test modları `data/` klasörüne dokunmaz.
 
 ### 6. Zamanlamayı sağlama al (önemli)
 
-GitHub'ın kendi zamanlayıcısı **güvenilir değil**. İlk gece "15 dakikada bir" çalışması gereken takip 13 saatte sadece 2 kez çalıştı, 20:00 tahmini de 6 saat gecikti. Çözüm, workflow'ları ücretsiz bir dış zamanlayıcıyla tetiklemek:
+GitHub'ın kendi zamanlayıcısı **güvenilir değil**. İlk gün "15 dakikada bir" çalışması gereken takip 13 saatte 2 kez çalıştı, sonra 13 saat boyunca hiç çalışmadı. Çözüm, workflow'ları ücretsiz [cron-job.org](https://cron-job.org) üzerinden tetiklemek. İşleri **Zamanlayıcıyı kur** workflow'u otomatik oluşturuyor, senin sadece iki anahtar alman gerekiyor:
 
-1. **GitHub token'ı:** GitHub → Settings → Developer settings → **Fine-grained tokens** → Generate new token
+1. **cron-job.org API anahtarı:** [cron-job.org](https://cron-job.org)'da ücretsiz hesap aç → **Settings** → **API** → *Create API key*.
+   - IP kısıtlaması ekleme. GitHub sunucularının IP'si sabit değil.
+2. **GitHub token'ı:** GitHub → Settings → Developer settings → **Fine-grained personal access tokens** → *Generate new token*
+   - Expiration: 1 yıl
    - Repository access: *Only select repositories* → `tatil-olma-ihtimali`
-   - Permissions → Repository → **Actions: Read and write**
-   - Süre: 1 yıl. Token'ı kopyala.
-2. **[cron-job.org](https://cron-job.org)**'da ücretsiz hesap aç → *Create cronjob*:
-   - URL: `https://api.github.com/repos/eeymens/tatil-olma-ihtimali/actions/workflows/valilik-takibi.yml/dispatches`
-   - Schedule: Every 15 minutes
-   - Advanced → Request method: **POST**
-   - Headers:
-     - `Authorization`: `Bearer <TOKEN>`
-     - `Accept`: `application/vnd.github+json`
-     - `Content-Type`: `application/json`
-   - Request body: `{"ref":"main","inputs":{"test":"false"}}`
-3. Aynısını akşam tahmini için de kur: URL'de `valilik-takibi.yml` yerine `aksam-tahmini.yml`, zamanlama her gün **19:45** (Europe/Istanbul).
-4. cron-job.org'da *Test run* yap. Cevap kodu **204** olmalı ve Actions sekmesinde yeni bir çalışma görünmeli.
+   - Permissions → Repository permissions → **Actions: Read and write**. Başka bir izin verme.
+3. Repo → Settings → Secrets and variables → Actions'a ekle:
+   - `CRONJOB_API_KEY`: 1. adımdaki anahtar
+   - `GH_DISPATCH_TOKEN`: 2. adımdaki token
+4. Actions → **Zamanlayıcıyı kur** → *Run workflow*.
+   - cron-job.org'da 3 iş oluşturulur: takip (15 dakikada bir), akşam tahmini (19:45), model eğitimi (pazar 09:17).
+   - Kurulum sonunda bir deneme tetiklemesi yapılır, Telegram'a test raporu gelir.
+   - Workflow'u tekrar çalıştırmak güvenli: işler kopyalanmaz, güncellenir.
 
-GitHub'ın kendi zamanlayıcısı da açık kalıyor. Aynı iş iki kez tetiklenirse sorun olmaz: aynı duyuru tekrar gönderilmez, anket de günde bir kez açılır.
+GitHub token'ı cron-job.org'da saklanıyor. Bu yüzden token'a sadece bu repoda workflow tetikleme izni ver, 2. adımdaki ayarlar bunu sağlıyor. Token'ın süresi dolunca yenisini al, `GH_DISPATCH_TOKEN`'ı güncelle ve **Zamanlayıcıyı kur**'u tekrar çalıştır. Bir iş üst üste 3 kez başarısız olursa cron-job.org sana e-posta atar.
+
+GitHub'ın kendi zamanlayıcısı da yedek olarak açık kalıyor. Aynı iş iki kez tetiklenirse sorun olmaz: aynı duyuru tekrar gönderilmez, akşam tahmini ve anket de her gün için bir kez gider.
 
 Bir güvenlik önlemi daha var: tahmin işi gecikip gece yarısından sonra çalışırsa, "yarın" yerine **bugünü** tahmin eder. Böylece hedef okul günü kaymaz.
 
