@@ -19,7 +19,7 @@ from bs4 import BeautifulSoup
 
 import game
 import mgm
-from common import (DATA, admin_id, find_keywords, html_escape, http_get, load_config,
+from common import (DATA, admin_id, ca_bundle, find_keywords, html_escape, http_get, load_config,
                     load_json, log, now_tr, parse_day_count, save_json, send_message,
                     send_telegram, tarih_str, tg)
 
@@ -117,9 +117,9 @@ def page_text(html: str) -> str:
     return " ".join(main.get_text(" ", strip=True).split())
 
 
-def fetch_body(url: str, vcfg: dict) -> str:
+def fetch_body(url: str, vcfg: dict, verify=True) -> str:
     try:
-        r = http_get(url, timeout=vcfg["zaman_asimi_sn"], retries=1)
+        r = http_get(url, timeout=vcfg["zaman_asimi_sn"], retries=1, verify=verify)
         r.encoding = r.apparent_encoding or r.encoding
         return page_text(r.text)
     except Exception as e:  # noqa: BLE001
@@ -131,7 +131,8 @@ def fetch_source(src: dict, vcfg: dict) -> tuple[list[dict], list[str]]:
     items, errors = {}, []
     for url in src["sayfalar"]:
         try:
-            r = http_get(url, timeout=vcfg["zaman_asimi_sn"])
+            r = http_get(url, timeout=vcfg["zaman_asimi_sn"],
+                         verify=ca_bundle(src.get("ek_sertifikalar")))
             r.encoding = r.apparent_encoding or r.encoding
             parsed = parse_list(r.text, r.url, vcfg)
             log.info("[%s] %s -> %d öğe", src["ad"], url, len(parsed))
@@ -190,6 +191,7 @@ def check_source(s: dict, src: dict, vcfg: dict, cfg: dict, budget: list[int]) -
         ss["initialized"] = True
         return
 
+    verify = ca_bundle(src.get("ek_sertifikalar"))
     strong = vcfg["guclu_ifadeler"]
     all_kw = strong + vcfg["sadece_baslik_ifadeleri"]
     primary = src.get("birincil", False)
@@ -197,12 +199,12 @@ def check_source(s: dict, src: dict, vcfg: dict, cfg: dict, budget: list[int]) -
         title_hits = find_keywords(it["title"], all_kw)
         body = ""
         if title_hits and primary:
-            body = fetch_body(it["url"], vcfg)  # kaç gün olduğunu metinden okumak için
+            body = fetch_body(it["url"], vcfg, verify)  # kaç gün olduğunu metinden okumak için
         elif not title_hits:
             if budget[0] <= 0:
                 continue  # metni bu tur okunamadı; görülmedi say, sonraki tur bakılsın
             budget[0] -= 1
-            body = fetch_body(it["url"], vcfg)
+            body = fetch_body(it["url"], vcfg, verify)
         hits = title_hits or find_keywords(body, strong)
 
         if hits:

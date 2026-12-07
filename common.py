@@ -139,6 +139,30 @@ def parse_day_count(text: str) -> int:
 
 
 # --- HTTP -----------------------------------------------------------------
+_BUNDLES: dict[tuple, str] = {}
+
+
+def ca_bundle(extra: list[str] | None) -> str | bool:
+    """Bazı siteler (ör. istanbul.gov.tr) ara sertifikayı göndermiyor; tarayıcılar onu
+    kendisi indirip zinciri tamamlıyor, Python tamamlamıyor. Bu fonksiyon certifi'nin
+    kök sertifikalarına repodaki ara sertifikaları EKLEYEN bir paket dosyası üretir.
+    Doğrulama kapanmaz: zincir yine güvenilen bir köke kadar kontrol edilir."""
+    if not extra:
+        return True
+    key = tuple(sorted(extra))
+    if key not in _BUNDLES:
+        import tempfile
+
+        import certifi
+        parts = [Path(certifi.where()).read_text()]
+        parts += [(ROOT / e).read_text() for e in key]
+        f = tempfile.NamedTemporaryFile("w", suffix=".pem", delete=False)
+        f.write("\n".join(parts))
+        f.close()
+        _BUNDLES[key] = f.name
+    return _BUNDLES[key]
+
+
 def http_get(url: str, timeout: float = 20, retries: int = 2, headers=None, **kw):
     last_exc = None
     h = {"User-Agent": USER_AGENT, **(headers or {})}

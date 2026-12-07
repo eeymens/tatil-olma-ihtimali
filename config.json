@@ -138,6 +138,9 @@
           "https://www.istanbul.gov.tr/",
           "https://www.istanbul.gov.tr/basin-aciklamalari",
           "https://www.istanbul.gov.tr/duyurular"
+        ],
+        "ek_sertifikalar": [
+          "certs/globalsign-gcc-r46-ov-tls-ca-2025.pem"
         ]
       },
       {
