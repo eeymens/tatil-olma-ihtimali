@@ -199,6 +199,27 @@ Bilinmesi gereken bir sınırlama: Telegram oyların ne zaman verildiğini bildi
 - Bir kaynak art arda 5 kez başarısız olursa admin'e tek bir uyarı gider. Kaynak düzelince "tekrar çalışıyor" mesajı gelir.
 - Komşu il eklemek için `config.json` → `valilik.kaynaklar` listesine `{"ad": "Düzce", "sayfalar": ["https://www.duzce.gov.tr/duyurular"]}` ekle.
 
+### Komşu il kararıyla ihtimal güncellemesi
+
+Kocaeli'nin kararı çoğu zaman İstanbul'dan sonra geliyor. Akşam tahmini yapılmışken (hedef gün okul günü, Kocaeli henüz karar vermemiş, sonuç saati geçmemiş) komşu bir il **il geneli** tatil ilan ederse gruba bir kez şu mesaj gider:
+
+> 📢 **İstanbul tatil etti**, Kocaeli için ihtimal güncellendi: %30 → %70
+
+- **Formül** (`config.json` → `komsu`): `yeni = max(eski + ekle, en_az)`, en fazla %95. Aynı gün ikinci bir komşu gelirse güncel ihtimalin üstüne uygulanır.
+
+  | İl | ekle | en az | Gerekçe |
+  |---|---|---|---|
+  | İstanbul | +30 | %70 | Bulunan bütün il geneli İstanbul tatillerinde (Mart 2022, Şubat 2025, Ocak 2026, 15-16 Ekim 2026) Kocaeli de tatil etti. Çoğunda İstanbul önce açıkladı. |
+  | Sakarya | +20 | %60 | Mart 2022 ve 6 Şubat 2025'te Sakarya il geneliyle Kocaeli birlikte tatil etti. |
+  | Yalova | +15 | %50 | Mart 2022 ve Ekim 2026'da birlikte. Kıyı ili, hava benzerliği daha zayıf. |
+  | Bursa | +10 | %40 | Bursa il geneli tatili nadir, genelde sadece dağ ilçelerini kapatıyor. |
+
+  Değerler az sayıda vakadan elle seçildi. Canlı veri biriktikçe gözden geçirilmeli.
+- **Sadece il geneli sayılır.** Taşımalı ya da ilçe kararları (`kismi_tatil_ifadeleri`) ihtimali değiştirmez. Duyuruda tarih geçiyorsa hedef günle eşleşmesi gerekir.
+- **Spam yok:** her il için günde en fazla bir mesaj. Kocaeli kendi kararını açıkladıysa hiç mesaj gitmez.
+- **Oyun anketi değişmez.** Sadece bilgi mesajı. Ama bot o andan sonra güncel ihtimalle oynar: `game.json`'da o günün `bot_pct`/`bot_tahmin` değeri güncellenir (ilk tahmin `bot_ilk`'te saklanır), `forecast.bot_vote()` ve `/ihtimal` de güncel ihtimali kullanır. Gerekçe: oyuncular da komşu kararını görüp oylarını değiştirebiliyor, bot da aynı bilgiyle oynasın.
+- **Kayıt:** `history.csv`'deki `komsu_tatil` sütunu o gün komşu il geneli tatil ettiyse 1 olur (canlı günlerde varsayılan 0, geçmiş günlerde boş). **Modelin özelliği değil:** geçmiş satırlarda bu bilgi yok, eklense model onu "bilinmiyor" sayıp neredeyse hiç öğrenemezdi. Yeterli canlı veri birikince (ör. birkaç kış, en az 10 komşu tatilli gün) `history.FEATURES`'a eklenebilir.
+
 ### MGM uyarıları
 
 MGM'nin MeteoUYARI haritasını besleyen servis (`servis.mgm.gov.tr`) **resmi olarak belgelenmemiş**. Bu yüzden parser şemaya bağlı yazıldı: JSON'da Kocaeli'yi işaret eden değerleri arar (il/ilçe kodları `941xx` ya da "Kocaeli" metni) ve bunların altında durduğu renk anahtarından seviyeyi çıkarır. Bu, botun en az doğrulanmış parçası:

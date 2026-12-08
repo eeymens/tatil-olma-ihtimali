@@ -10,6 +10,7 @@ from datetime import timedelta
 
 import game
 import history
+import komsu
 import mgm
 import model
 from common import (http_get, is_school_day, load_config, log, now_tr, send_telegram,
@@ -198,6 +199,10 @@ def bot_vote(res: dict) -> tuple[int, int]:
     değilse kural yüzdesi."""
     m = res["model"]
     p = m["pct"] if m and m.get("oynar") else res["pct"]
+    # Akşamdan sonra komşu il il geneli tatil ettiyse güncellenmiş ihtimal geçerli (komsu.py)
+    g = komsu.current_pct(res["date"]) if res.get("date") else None
+    if g is not None:
+        p = g
     return p, int(p >= 50)
 
 
@@ -222,6 +227,9 @@ def build_message(res: dict, cfg: dict, test: bool) -> str:
     elif w["uyari_seviye"] is None:
         lines.append("MGM: uyarılara ulaşılamadı")
     lines += ["", f"🎲 <b>Tatil ihtimali: %{pct}</b>  {bar}", reason(w, pct, res["contrib"])]
+    g = komsu.current_pct(d)
+    if g is not None:
+        lines.append(f"📢 Komşu il kararıyla güncel ihtimal: <b>%{g}</b>")
     m = res["model"]
     if m:
         lines.append(f"🤖 Öğrenen model: %{m['pct']} ({m['n']} günlük veriyle"

@@ -526,5 +526,94 @@ class TestPartialHoliday(TempData):
             sig.assert_called_once()
 
 
+class TestKomsu(TempData):
+    IST = ("İstanbul genelinde 15.10.2026 Perşembe günü meteorolojik verilere göre beklenen "
+           "olumsuz hava şartları nedeniyle; ilimiz genelinde resmi, özel tüm okullarda "
+           "eğitim öğretime 1 (bir) gün ara verilmiştir.")
+    SAK_TASIMALI = ("Sakarya'da 15 Ekim 2026 Perşembe günü il genelinde taşımalı eğitime "
+                    "1 gün ara verilmiştir.")
+    AKSAM = datetime(2026, 10, 14, 21, 30, tzinfo=TZ)
+
+    def setUp(self):
+        super().setUp()
+        import komsu
+        self.k = komsu
+        res = make_res("2026-10-15", pct=30)
+        history.upsert(res)
+        game.on_forecast(res, CFG)
+        st = game.load()
+        st["son_tahmin"] = "2026-10-15"
+        game.save(st)
+
+    def test_formula(self):
+        self.assertEqual(self.k.updated_pct(30, "İstanbul", CFG), 70)   # en_az
+        self.assertEqual(self.k.updated_pct(60, "İstanbul", CFG), 90)   # +30
+        self.assertEqual(self.k.updated_pct(90, "İstanbul", CFG), 95)   # tavan
+        self.assertEqual(self.k.updated_pct(30, "Düzce", CFG), 30)      # listede yok
+
+    def test_dates(self):
+        self.assertIn((15, 10), self.k.mentioned_dates(self.IST))
+        self.assertIn((8, 12), self.k.mentioned_dates("8 Aralık 2026 Salı günü"))
+        self.assertEqual(self.k.mentioned_dates("saat 08.00'e kadar"), set())
+
+    def test_istanbul_updates_once(self):
+        self.assertTrue(self.k.on_neighbor_announcement("İstanbul", self.IST, self.AKSAM, CFG))
+        self.assertTrue(any("İstanbul tatil etti" in t and "%30 → %70" in t for t in self.texts()))
+        day = game.load()["days"]["2026-10-15"]
+        self.assertEqual((day["guncel_pct"], day["bot_tahmin"]), (70, 1))
+        self.assertEqual(day["bot_ilk"]["pct"], 30)
+        self.assertEqual({r["tarih"]: r for r in history.rows()}["2026-10-15"]["komsu_tatil"], "1")
+        # aynı il ikinci duyuru: mesaj yok
+        n = len(self.sent)
+        self.assertFalse(self.k.on_neighbor_announcement("İstanbul", self.IST, self.AKSAM, CFG))
+        self.assertEqual(len(self.sent), n)
+        # ikinci komşu güncel ihtimalden devam eder
+        yal = self.IST.replace("İstanbul", "Yalova")
+        self.assertTrue(self.k.on_neighbor_announcement("Yalova", yal, self.AKSAM, CFG))
+        self.assertTrue(any("%70 → %85" in t for t in self.texts()))
+        # bot_vote o andan sonra güncel ihtimali kullanır, anket değişmez
+        self.assertEqual(forecast.bot_vote(make_res("2026-10-15", pct=30)), (85, 1))
+        self.assertEqual([m for m, _ in self.sent].count("sendPoll"), 1)
+
+    def test_ignored_cases(self):
+        # taşımalı kararı
+        self.assertFalse(self.k.on_neighbor_announcement("Sakarya", self.SAK_TASIMALI, self.AKSAM, CFG))
+        # başka bir günün duyurusu
+        self.assertFalse(self.k.on_neighbor_announcement(
+            "İstanbul", self.IST.replace("15.10.2026", "22.10.2026"), self.AKSAM, CFG))
+        # sonuç saati geçti
+        self.assertFalse(self.k.on_neighbor_announcement(
+            "İstanbul", self.IST, datetime(2026, 10, 15, 11, 0, tzinfo=TZ), CFG))
+        # Kocaeli zaten tatil etti
+        st = game.load()
+        st["tatil_bitis"] = "2026-10-15"
+        game.save(st)
+        self.assertFalse(self.k.on_neighbor_announcement("İstanbul", self.IST, self.AKSAM, CFG))
+        self.assertNotIn("guncel_pct", game.load()["days"]["2026-10-15"])
+        self.assertEqual({r["tarih"]: r for r in history.rows()}["2026-10-15"]["komsu_tatil"], "0")
+
+    def test_not_a_model_feature(self):
+        self.assertNotIn("komsu_tatil", history.FEATURES)
+        self.assertIn("komsu_tatil", history.COLUMNS)
+
+    def test_watcher_calls_komsu(self):
+        cfg = dict(CFG, valilik=dict(CFG["valilik"], kaynaklar=[
+            {"ad": "İstanbul", "sayfalar": ["i"]}]), mgm=dict(CFG["mgm"], aktif=False))
+        pages = [{"url": "https://www.istanbul.gov.tr/eski", "title": "İstanbul eski duyuru",
+                  "sayfa": "liste"}]
+        with mock.patch.object(watcher, "fetch_source", side_effect=lambda s, v: (list(pages), [])), \
+             mock.patch.object(watcher, "fetch_body", return_value=self.IST), \
+             mock.patch.object(watcher, "load_config", return_value=cfg), \
+             mock.patch.object(watcher, "now_tr", return_value=self.AKSAM), \
+             mock.patch.object(game, "check_deadlines"), \
+             mock.patch.object(sys, "argv", ["w"]):
+            watcher.main()
+            pages.append({"url": "https://www.istanbul.gov.tr/kar", "sayfa": "liste",
+                          "title": "Olumsuz Hava Koşulları Nedeniyle Eğitime Ara Verilmiştir"})
+            watcher.main()
+        self.assertTrue(any("Komşu il: İstanbul" in t for t in self.texts()))
+        self.assertTrue(any("İstanbul tatil etti" in t for t in self.texts()))
+
+
 if __name__ == "__main__":
     unittest.main()
