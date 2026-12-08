@@ -161,7 +161,7 @@ def compute(cfg: dict) -> dict:
     w = worst_case(per, [p["ad"] for p in points(cfg)])
     ms = mgm.tomorrow_summary(cfg, "bugun" if tomorrow == now_tr().date() else "yarin")
     w["uyari_seviye"] = None if ms is None else ms["level"]
-    w["uyari_kis"] = bool(ms and ms["winter"])
+    w["uyari_kis"] = None if ms is None else bool(ms["winter"])
     w["uyari_hadise"] = ", ".join(ms["hazards"]) if ms else ""
     pct, contrib = score(w, cfg)
     m = model.predict(w)

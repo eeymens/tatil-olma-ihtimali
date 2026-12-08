@@ -1,6 +1,9 @@
 """data/history.csv: her okul günü için akşam tahmini özellikleri + gerçekleşen sonuç.
 
 etiket: 1 = valilik eğitime ara verdi, 0 = okul vardı, boş = henüz belli değil.
+kaynak: canli (akşam tahmini), gecmis (haberle doğrulanmış geçmiş gün),
+        varsayim (sıradan kış günü, etiketi varsayıldı). Boş = canli.
+Boş özellik = bilinmiyor (ör. geçmiş günlerin MGM uyarısı). Model boşları 0 saymaz.
 Bu dosya model eğitiminin ham verisi; elle düzeltebilirsin.
 """
 import csv
@@ -10,7 +13,7 @@ from common import DATA
 PATH = DATA / "history.csv"
 FEATURES = ["snow_cm", "precip_mm", "tmin", "tmax", "night_tmin", "night_icy_mm",
             "night_snow_cm", "night_gust_max", "uyari_seviye", "uyari_kis"]
-COLUMNS = ["tarih", *FEATURES, "kural_pct", "model_pct", "etiket"]
+COLUMNS = ["tarih", *FEATURES, "kural_pct", "model_pct", "etiket", "kaynak"]
 
 
 def rows() -> list[dict]:
@@ -46,11 +49,12 @@ def upsert(res: dict) -> None:
     w = res["w"]
     row = {"tarih": d, **{k: _fmt(w.get(k)) for k in FEATURES},
            "kural_pct": res["pct"], "model_pct": _fmt(res["model"]["pct"]) if res["model"] else "",
-           "etiket": ""}
+           "etiket": "", "kaynak": res.get("kaynak", "")}
     rs = rows()
     for r in rs:
         if r["tarih"] == d:
             row["etiket"] = r.get("etiket", "")
+            row["kaynak"] = row["kaynak"] or r.get("kaynak", "")
             r.update(row)
             break
     else:
