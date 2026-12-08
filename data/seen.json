@@ -40,9 +40,14 @@
    "initialized": true
   },
   "İstanbul": {
-   "consecutive_failures": 3,
+   "consecutive_failures": 0,
    "failure_alert_sent": false,
-   "initialized": false
+   "hazir_sayfalar": [
+    "https://www.istanbul.gov.tr/",
+    "https://www.istanbul.gov.tr/basin-aciklamalari",
+    "https://www.istanbul.gov.tr/duyurular"
+   ],
+   "initialized": true
   }
  },
  "mgm": {
@@ -178,6 +183,191 @@
    "kaynak": "Bursa",
    "title": "Coğrafya | Doğa Zümrüt Yeşil Kar Beyaz Zirvesi: Uludağ"
   },
+  "https://istanbul.gov.tr/2026-yili-icisleri-uzman-yardimcisi-giris-sozlu-sinavi-asilyedek-bilgisine-iliskin-duyuru-merkezicerik": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "2026 Yılı İçişleri Uzman Yardımcısı Giriş (Sözlü) Sınavı Asıl/Yedek Bilgisine İlişkin Duyuru"
+  },
+  "https://istanbul.gov.tr/2026-yili-il-planlama-uzman-yardimcisi-giris-sozlu-sinavi-asilyedek-bilgisine-iliskin-duyuru-merkezicerik": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "2026 Yılı İl Planlama Uzman Yardımcısı Giriş (Sözlü) Sınavı Asıl/Yedek Bilgisine İlişkin Duyuru"
+  },
+  "https://istanbul.gov.tr/2026-yili-merkez-ve-tasra-teskilatinda-calistirilmak-uzere-4b-sozlesmeli-personel-alimina-iliskin-sozlu-sinav-duyurusu7-merkezicerik": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "07 Ara 2026 Yılı Merkez ve Taşra Teşkilatında Çalıştırılmak Üzere 4/B Sözleşmeli Personel Alımına İlişkin Sözlü Sınav Duyurusu"
+  },
+  "https://istanbul.gov.tr/2026-yili-stajyer-kontrolor-giris-sozlu-sinavi-asilyedek-bilgisine-iliskin-duyuru-merkezicerik": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "2026 Yılı Stajyer Kontrolör Giriş (Sözlü) Sınavı Asıl/Yedek Bilgisine İlişkin Duyuru"
+  },
+  "https://istanbul.gov.tr/acil-toplanma-alanlari": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "Acil Toplanma Alanları"
+  },
+  "https://istanbul.gov.tr/asya-ve-avrupayi-birlestiren-sehir-istanbul": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "Coğrafya | Çevre Asya ve Avrupa’yı Birleştiren Şehir"
+  },
+  "https://istanbul.gov.tr/ataturk-ve-istanbul": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "Yaşam | Değerlerimiz Atatürk ve İstanbul"
+  },
+  "https://istanbul.gov.tr/bakanlik-merkez-ve-tasra-teskilati-personeli-gorevde-yukselme-ve-unvan-degisikligi-sinavlari-sinav-giris-belgesi-ile-ilgili-duyuru23-merkezicerik": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "23 Kas BAKANLIK MERKEZ VE TAŞRA TEŞKİLATI PERSONELİ GÖREVDE YÜKSELME VE ÜNVAN DEĞİŞİKLİĞİ SINAVLARI SINAV GİRİŞ BELGESİ İLE İLGİLİ DUYURU"
+  },
+  "https://istanbul.gov.tr/basin-aciklamasi-2026-80": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "Basın Açıklaması (2026-80)"
+  },
+  "https://istanbul.gov.tr/basin-aciklamasi-2026-81": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "Basın Açıklaması (2026-81)"
+  },
+  "https://istanbul.gov.tr/basin-aciklamasi-2026-82": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "Basın Açıklaması (2026-82)"
+  },
+  "https://istanbul.gov.tr/basin-aciklamasi-2026-83": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "Basın Açıklaması (2026-83)"
+  },
+  "https://istanbul.gov.tr/basin-aciklamasi-2026-84": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "Basın Açıklaması (2026-84)"
+  },
+  "https://istanbul.gov.tr/basin-aciklamasi-2026-85": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "Basın Açıklaması (2026-85)"
+  },
+  "https://istanbul.gov.tr/basin-aciklamasi-2026-86": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "07 Ara Basın Açıklaması (2026-86)"
+  },
+  "https://istanbul.gov.tr/basin-aciklamasi-2026-87": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "07 Ara Basın Açıklaması (2026-87)"
+  },
+  "https://istanbul.gov.tr/bir-bakista-istanbul": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "Coğrafya | Nüfus Bir Bakışta İstanbul"
+  },
+  "https://istanbul.gov.tr/cumhuriyet-birlikte-guclu-birlikte-turkiye": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "CUMHURİYET; BİRLİKTE GÜÇLÜ, BİRLİKTE TÜRKİYE"
+  },
+  "https://istanbul.gov.tr/fahri-trafik-mufettislerine-yonelik-yuz-yuze-egitim-duyurusu": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "Fahri Trafik Müfettişlerine Yönelik Yüz Yüze Eğitim Duyurusu"
+  },
+  "https://istanbul.gov.tr/gazi-mustafa-kemal-ataturku-saygi-rahmet-ve-minnetle-yd-ediyoruz": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "GAZİ MUSTAFA KEMAL ATATÜRK’Ü SAYGI, RAHMET VE MİNNETLE YÂD EDİYORUZ"
+  },
+  "https://istanbul.gov.tr/gorevde-yukselme-ve-unvan-degisikligi-yazili-sinavlarina-katilmaya-hak-kazanan-adaylarin-dikkatine-merkezicerik": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "GÖREVDE YÜKSELME VE ÜNVAN DEĞİŞİKLİĞİ YAZILI SINAVLARINA KATILMAYA HAK KAZANAN ADAYLARIN DİKKATİNE"
+  },
+  "https://istanbul.gov.tr/icisleri-bakanligi-bakanlik-merkez-ve-tasra-teskilati-personeli-gorevde-yukselme-ve-unvan-degisikligi-sinav-duyurusu11-merkezicerik": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "İçişleri Bakanlığı Bakanlık Merkez Ve Taşra Teşkilatı Personeli Görevde Yükselme Ve Ünvan Değişikliği Sınav Duyurusu"
+  },
+  "https://istanbul.gov.tr/istanbul-fotograflari": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "Kültür | Tarih İstanbul Fotoğrafları"
+  },
+  "https://istanbul.gov.tr/istanbul-haritasi": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "Coğrafya | Harita İstanbul Haritası"
+  },
+  "https://istanbul.gov.tr/istanbul-ogrenci-meclisleriyle-ogrencilerin-sesi-istanbulda-karar-sureclerine-tasindi": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "26.11.2026 İSTANBUL ÖĞRENCİ MECLİSLERİYLE ÖĞRENCİLERİN SESİ İSTANBUL’DA KARAR SÜREÇLERİNE TAŞINDI"
+  },
+  "https://istanbul.gov.tr/istanbul-roportajlari": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "Medya | Basın İstanbul Röportajları"
+  },
+  "https://istanbul.gov.tr/istanbulda-kisla-mucadele-icin-tum-kurumlar-tedbirlerini-aldi": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "17.11.2026 İSTANBUL’DA KIŞLA MÜCADELE İÇİN TÜM KURUMLAR TEDBİRLERİNİ ALDI"
+  },
+  "https://istanbul.gov.tr/istanbulun-sosyo-ekonomik-analizi-2025-tamamlandi": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "03.11.2026 İstanbul'un Sosyo-Ekonomik Analizi 2025 Tamamlandı"
+  },
+  "https://istanbul.gov.tr/resmi-ilan-portali": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "Resmi İlan Portalı"
+  },
+  "https://istanbul.gov.tr/sokak-lezzetleri": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "Kültür | Mutfak İstanbul’un Sokak Lezzetleri"
+  },
+  "https://istanbul.gov.tr/sosyal-yardim-hatti": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "Sosyal Yardım Hattı"
+  },
+  "https://istanbul.gov.tr/tarihi-ve-turistik-mekanlar": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "Kültür | Turizm Tarihi ve Turistik Mekânlar"
+  },
+  "https://istanbul.gov.tr/vali-gul-modern-donatilariyla-istanbul-recep-tayyip-erdogan-anadolu-imam-hatip-lisesi-ogrenci-yurdunun-acilisini-yapti": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "12.11.2026 VALİ GÜL, MODERN DONATILARIYLA İSTANBUL RECEP TAYYİP ERDOĞAN ANADOLU İMAM HATİP LİSESİ ÖĞRENCİ YURDU’NUN AÇILIŞINI YAPTI"
+  },
+  "https://istanbul.gov.tr/vali-gulun-baskanliginda-il-asayis-ve-koordinasyon-toplantisi-duzenlendi-04-11-2026": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "04.11.2026 Vali Gül’ün Başkanlığında İl Asayiş ve Koordinasyon Toplantısı Düzenlendi"
+  },
+  "https://istanbul.gov.tr/vali-gulun-baskanliginda-istanbulun-asayis-gundemi-degerlendirildi": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "03.12.2026 VALİ GÜL’ÜN BAŞKANLIĞINDA İSTANBUL’UN ASAYİŞ GÜNDEMİ DEĞERLENDİRİLDİ"
+  },
+  "https://istanbul.gov.tr/vali-gulun-baskanliginda-istanbulun-ilcelerinde-yurutulen-calismalar-ele-alindi": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "03.12.2026 VALİ GÜL’ÜN BAŞKANLIĞINDA İSTANBUL’UN İLÇELERİNDE YÜRÜTÜLEN ÇALIŞMALAR ELE ALINDI"
+  },
+  "https://istanbul.gov.tr/vali-gulun-baskanliginda-mulki-idare-amirleri-ile-aylik-calisma-ve-degerlendirme-toplantisi-duzenlendi": {
+   "first_seen": "2026-12-08T04:57:38+03:00",
+   "kaynak": "İstanbul",
+   "title": "04.11.2026 Vali Gül’ün Başkanlığında Mülki İdare Amirleri ile Aylık Çalışma ve Değerlendirme Toplantısı Düzenlendi"
+  },
   "https://kocaeli.gov.tr/2026-yili-il-planlama-uzman-yardimcisi-giris-sozlu-sinavi-asilyedek-bilgisine-iliskin-duyuru-merkezicerik": {
    "first_seen": "2026-12-07T00:26:04+03:00",
    "kaynak": "Kocaeli",
@@ -218,6 +408,12 @@
    "kaynak": "Kocaeli",
    "title": "BAKANLIK MERKEZ VE TAŞRA TEŞKİLATI PERSONELİ GÖREVDE YÜKSELME VE ÜNVAN DEĞİŞİKLİĞİ SINAVLARI SINAV GİRİŞ BELGESİ İLE İLGİLİ DUYURU"
   },
+  "https://kocaeli.gov.tr/basiskele-diyanet-genclik-merkezinden-vali-ilhami-aktasa-ziyaret": {
+   "first_seen": "2026-12-08T04:57:25+03:00",
+   "kaynak": "Kocaeli",
+   "notified": false,
+   "title": "07.12.2026 Başiskele Diyanet Gençlik Merkezi’nden, Vali İlhami Aktaş’a Ziyaret"
+  },
   "https://kocaeli.gov.tr/denizlerimizde-bati-karadeniz-ve-marmarada-firtina-bekleniyor05122026": {
    "first_seen": "2026-12-07T15:12:25+03:00",
    "kaynak": "Kocaeli",
@@ -232,6 +428,12 @@
    "first_seen": "2026-12-07T00:26:04+03:00",
    "kaynak": "Kocaeli",
    "title": "Fahri Trafik Müfettişlerine Yönelik Uzaktan Eğitim Duyurusu"
+  },
+  "https://kocaeli.gov.tr/genclik-ve-spor-il-mudurlugu-egitim-yonetim-sistemi-bilgilendirme-toplantisi-vali-ilhami-aktas-baskanliginda-yapildi": {
+   "first_seen": "2026-12-08T04:57:25+03:00",
+   "kaynak": "Kocaeli",
+   "notified": false,
+   "title": "07.12.2026 Gençlik ve Spor İl Müdürlüğü Eğitim Yönetim Sistemi Bilgilendirme Toplantısı Vali İlhami Aktaş Başkanlığında Yapıldı"
   },
   "https://kocaeli.gov.tr/gorevde-yukselme-ve-unvan-degisikligi-yazili-sinavlarina-katilmaya-hak-kazanan-adaylarin-dikkatine-merkezicerik": {
    "first_seen": "2026-12-07T00:26:04+03:00",
@@ -283,6 +485,12 @@
    "kaynak": "Kocaeli",
    "title": "Kültür | Tarih Kocaeli Arkeloji Müzesi"
   },
+  "https://kocaeli.gov.tr/kocaeli-doga-koruma-ve-milli-parklar-yeni-sube-muduru-mehmet-yurtgan-vali-ilhami-aktasi-ziyaret-etti": {
+   "first_seen": "2026-12-08T04:57:25+03:00",
+   "kaynak": "Kocaeli",
+   "notified": false,
+   "title": "07.12.2026 Kocaeli Doğa Koruma ve Milli Parklar Yeni Şube Müdürü Mehmet Yurtgan, Vali İlhami Aktaş'ı Ziyaret Etti"
+  },
   "https://kocaeli.gov.tr/kocaeli-il-insan-haklari-kurulu-tarafindan-insan-haklari-gunu-kapsaminda-bir-dizi-ziyaret-gerceklestirdi": {
    "first_seen": "2026-12-07T00:26:04+03:00",
    "kaynak": "Kocaeli",
@@ -322,6 +530,12 @@
    "first_seen": "2026-12-07T00:26:04+03:00",
    "kaynak": "Kocaeli",
    "title": "Tarım ve Kırsal Kalkınmayı Destekleme Kurumu IPARD III Dönemi 12. Başvuru Çağrı İlanı"
+  },
+  "https://kocaeli.gov.tr/tasimali-egitime-ara-verilmesi-basin-duyurusu": {
+   "first_seen": "2026-12-08T04:57:25+03:00",
+   "kaynak": "Kocaeli",
+   "notified": true,
+   "title": "07 Ara Taşımalı Eğitime Ara Verilmesi Basın Duyurusu"
   },
   "https://kocaeli.gov.tr/trafik-tedbiri-basin-duyurusu-06122026": {
    "first_seen": "2026-12-07T15:12:25+03:00",
@@ -402,6 +616,12 @@
    "first_seen": "2026-12-07T00:26:13+03:00",
    "kaynak": "Sakarya",
    "title": "İçişleri Bakanlığı Bakanlık Merkez Ve Taşra Teşkilatı Personeli Görevde Yükselme Ve Ünvan Değişikliği Sınav Duyurusu"
+  },
+  "https://sakarya.gov.tr/jeotermal-kaynak-ve-dogal-mineralli-su-arama-ruhsat-sahalari-ihaleleri-2026": {
+   "first_seen": "2026-12-08T04:57:53+03:00",
+   "kaynak": "Sakarya",
+   "notified": false,
+   "title": "07 Ara Jeotermal Kaynak Ve Doğal Mineralli Su Arama Ruhsat Sahaları İhaleleri"
   },
   "https://sakarya.gov.tr/kilis-merkez-ve-ilcelerine-bagli-koy-yollarina-bsk-sicak-asfalt-kaplama-yapim-isi-ihale-ilani": {
    "first_seen": "2026-12-07T00:26:13+03:00",

@@ -5,14 +5,14 @@
    "bot_pct": 3,
    "bot_tahmin": 0,
    "chat_id": 7474115010,
-   "kapandi": false,
+   "kapandi": true,
    "message_id": 7,
    "poll_id": "5814451447433004880",
-   "sonuc": null
+   "sonuc": 1
   }
  },
  "offset": 821736136,
  "players": {},
  "son_tahmin": "2026-12-08",
- "tatil_bitis": null
+ "tatil_bitis": "2026-12-08"
 }
