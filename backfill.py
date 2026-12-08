@@ -22,6 +22,7 @@ tur:
 import argparse
 import csv
 import sys
+import time
 from datetime import date
 
 import forecast
@@ -33,8 +34,15 @@ ARCHIVE_URL = "https://historical-forecast-api.open-meteo.com/v1/forecast"
 
 def fetch_day(cfg: dict, d: date) -> dict:
     t = cfg["tahmin"]
-    data = forecast.fetch_weather(cfg, url=ARCHIVE_URL,
-                                  start_date=d.isoformat(), end_date=d.isoformat())
+    for deneme in range(3):  # arşiv API'si arada zaman aşımına düşüyor
+        try:
+            data = forecast.fetch_weather(cfg, url=ARCHIVE_URL,
+                                          start_date=d.isoformat(), end_date=d.isoformat())
+            break
+        except Exception:  # noqa: BLE001
+            if deneme == 2:
+                raise
+            time.sleep(10 * (deneme + 1))
     per = [forecast.extract_day(x, d.isoformat(), t["gece_baslangic_saat"],
                                 t["gece_bitis_saat"], t["esikler"]["buzlanma_sicaklik_c"])
            for x in data]
