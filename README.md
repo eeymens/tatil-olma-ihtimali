@@ -128,15 +128,30 @@ Her bileşen 0 ile 1 arasında bir puan alır. Puan "başlangıç" eşiğinde 0,
 
 | Bileşen | Veri | Ağırlık |
 |---|---|---|
-| `kar` | Yarının toplam karı (0.5 → 10 cm) | 0.35 |
-| `uyari` | Yarın için MGM uyarısı: sarı 0.5, turuncu 0.85, kırmızı 1.0. Kış hadisesi değilse (rüzgar, yağmur vb.) ×0.6 | 0.30 |
-| `buzlanma` | Gece 00–08 arası, sıcaklık ≤ 0.5°C iken düşen yağış (0.2 → 3 mm) | 0.15 |
-| `don` | Gece minimum sıcaklığı (+2 → −5°C) | 0.10 |
-| `ruzgar` | Gece en yüksek rüzgar hamlesi (40 → 80 km/s) | 0.05 |
-| `yagis` | Toplam yağış, sağanak tatilleri için (10 → 40 mm) | 0.05 |
+| `soguk_yagis` | **Soğuk + yağışlı gün:** en sıcak ilçenin gündüz maksimumu (8 → 4°C) **×** günlük yağış (2 → 8 mm). İkisi birlikte olmalı | 0.45 |
+| `kar` | Yarının toplam karı (0.5 → 10 cm) | 0.19 |
+| `uyari` | Yarın için MGM uyarısı: sarı 0.5, turuncu 0.85, kırmızı 1.0. Kış hadisesi değilse (rüzgar, yağmur vb.) ×0.6 | 0.17 |
+| `buzlanma` | Gece 00–08 arası, sıcaklık ≤ 0.5°C iken düşen yağış (0.2 → 3 mm) | 0.08 |
+| `don` | Gece minimum sıcaklığı (+2 → −5°C) | 0.06 |
+| `ruzgar` | Gece en yüksek rüzgar hamlesi (40 → 80 km/s) | 0.03 |
+| `yagis` | Toplam yağış, sağanak tatilleri için (10 → 40 mm) | 0.02 |
+
+**Neden `soguk_yagis` en ağır bileşen?** Kocaeli'de tatili çoğunlukla kar değil, "gündüz bile ~5°C'nin altında kalan, yağışlı ve soğuk" günler getiriyor. Eski kurallar 6-7 Şubat 2025, 20 Şubat 2025 ve 12 Ocak 2026 tatillerine %4–9 veriyordu, çünkü arşiv o günlerde neredeyse hiç kar göstermiyor. Öte yandan 18 Mart 2022'de 13 cm, 13 Ocak 2026'da 2.8 cm kar vardı ama il geneli tatil olmadı. Öğrenen model de aynı şeyi buldu: en güçlü ağırlıkları `tmax` (−0.95), `night_tmin` (−0.51) ve `precip_mm` (+0.50), kar ağırlığı ise 0.
+
+Eşikler ve ağırlık, 15 etiketli "zor" günde (haberle doğrulanmış tatil ve okul açık günleri) küçük bir grid search ile seçildi. Aşırı uydurmamak için yuvarlak, yorumlanabilir eşikler tercih edildi; sıradan kış günlerinde (`varsayim`) en yüksek skor %20'nin altında kalmak zorundaydı.
+
+| | Eski kurallar | Yeni kurallar |
+|---|---|---|
+| Brier, zor günler (düşük iyi) | 0.369 | 0.243 |
+| İsabet, zor günler | %53 | %67 |
+| Sıradan kış günlerinde en yüksek skor | %4 | %2 |
+
+`tmax` için "en kötü ilçe" değil **en sıcak ilçenin** maksimumu kullanılıyor (`worst_case` öyle topluyor). Bu bilerek: "il genelinde gündüz bile soğuk" anlamına geliyor. `history.csv`'deki `kural_pct` sütunu formül değişince `scripts/kural_yeniden_hesapla.py` ile güncellenir. Model eğitimi workflow'u bunu her çalışmada otomatik yapar.
 
 - **Hava verisi 6 ilçeden** (İzmit, Kartepe, Gebze, Kandıra, Gölcük, Karamürsel) tek istekte çekilir ve her özellik için **en kötü ilçe** alınır. Valilik il geneli için karar veriyor, İzmit merkezde kar yokken yüksek ilçelerde olabilir. Noktalar `config.json` → `konum.noktalar` altında.
 - **Kış uyarısı tabanı:** MGM kar, buzlanma ya da soğuk için uyarı verdiyse ihtimal sarıda **%50**, turuncuda **%75**, kırmızıda **%90**'ın altına inmez (`kis_uyarisi_taban_pct`). Bu kural 7 Aralık 2026'dan çıktı: İzmit merkezin verisi kar göstermezken valilik MGM'nin kuvvetli kar beklentisiyle tatil etti.
+- **Sağanak ve fırtına:** Bot sadece kara bakmıyor. Kış dışı MGM uyarılarında (sağanak, fırtına) ihtimal turuncuda **%40**'ın, kırmızıda **%70**'in altına inmez (`diger_uyari_taban_pct`). 15-16 Ekim 2026'da turuncu sağanak uyarısıyla il geneli tatil oldu, ama turuncu yağmur uyarısı çoğu zaman tatil getirmiyor, bu yüzden taban kış uyarısından düşük. Rüzgar ve toplam yağış da küçük ağırlıklı bileşen olarak hesapta.
+- **Sezon Ekim–Nisan:** Ekim ve Nisan "sessiz ay" (`sessiz_aylar`). Tahmin her akşam hesaplanıp `history.csv`'ye yazılır, ama mesaj ve anket sadece ihtimal **%20** ve üstündeyse gider. Böylece sağanak tatilleri de kayda girer ve grup her akşam boş yere rahatsız edilmez.
 - MGM'ye ulaşılamazsa `uyari` bileşeni hesaptan çıkarılır ve kalan ağırlıklar yeniden ölçeklenir. Hepsi `config.json` → `tahmin` altında.
 
 ### Tahmin oyunu
@@ -147,7 +162,7 @@ Her bileşen 0 ile 1 arasında bir puan alır. Puan "başlangıç" eşiğinde 0,
 3. O okul günü saat **10:00**'a kadar duyuru gelmezse gün **okul var** olarak kapanır.
 4. Yanlış sonuçlanan bir gün olursa (ör. sadece taşımalı eğitime ara verildiyse) admin `/sonuc` ile düzeltir. Puanlar otomatik yeniden hesaplanır.
 
-Hafta sonları, ara tatiller ve sezon dışı aylarda anket açılmaz. Okul takvimi `config.json` → `takvim` altında, 2026-27 MEB takvimi girili. Yeni yılda güncellemen gerekir.
+Hafta sonları, ara tatiller ve sezon dışı aylarda (Mayıs–Eylül) anket açılmaz. Ekim ve Nisan'da sadece ihtimal %20 ve üstündeyse açılır. Okul takvimi `config.json` → `takvim` altında, 2026-27 MEB takvimi girili. Yeni yılda güncellemen gerekir.
 
 Bilinmesi gereken bir sınırlama: Telegram oyların ne zaman verildiğini bildirmiyor. Duyuru sitede çıktıktan sonra bot onu en geç 15 dakika içinde fark ediyor, bu arada verilen oylar da sayılabilir.
 

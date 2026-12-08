@@ -39,11 +39,13 @@
   },
   "takvim": {
     "sezon_aylari": [
+      10,
       11,
       12,
       1,
       2,
-      3
+      3,
+      4
     ],
     "okul_yok_araliklari": [
       [
@@ -61,6 +63,10 @@
       [
         "2027-03-08",
         "2027-03-12"
+      ],
+      [
+        "2027-04-23",
+        "2027-04-23"
       ]
     ]
   },
@@ -68,12 +74,13 @@
     "gece_baslangic_saat": 0,
     "gece_bitis_saat": 8,
     "agirliklar": {
-      "kar": 0.35,
-      "uyari": 0.3,
-      "buzlanma": 0.15,
-      "don": 0.1,
-      "ruzgar": 0.05,
-      "yagis": 0.05
+      "soguk_yagis": 0.45,
+      "kar": 0.19,
+      "uyari": 0.17,
+      "buzlanma": 0.08,
+      "don": 0.06,
+      "ruzgar": 0.03,
+      "yagis": 0.02
     },
     "esikler": {
       "kar_cm_baslangic": 0.5,
@@ -87,6 +94,11 @@
       "ruzgar_hamle_kmh_tam": 80.0,
       "yagis_mm_baslangic": 10.0,
       "yagis_mm_tam": 40.0,
+      "soguk_yagis_tmax_baslangic": 8.0,
+      "soguk_yagis_tmax_tam": 4.0,
+      "soguk_yagis_mm_baslangic": 2.0,
+      "soguk_yagis_mm_tam": 8.0,
+      "_soguk_yagis_aciklama": "soguk_yagis = rampa(tmax: 8°C'de 0, 4°C'de 1) × rampa(günlük yağış: 2 mm'de 0, 8 mm'de 1). tmax en sıcak ilçenin gündüz maksimumu: 'il genelinde gündüz bile soğuk'. Kocaeli tatillerinin çoğu kar değil bu tip günler (6-7 Şubat 2025, 12 Ocak 2026).",
       "uyari_puanlari": {
         "0": 0.0,
         "1": 0.5,
@@ -98,7 +110,19 @@
       "1": 50,
       "2": 75,
       "3": 90
-    }
+    },
+    "_agirliklar_aciklama": "Toplamı 1. soguk_yagis 15 etiketli zor günde grid search ile seçildi (Brier 0.369 → 0.243, sıradan günlerde en yüksek skor %2). Diğerleri eski oranlarıyla 0.55'e ölçeklenip yuvarlandı.",
+    "diger_uyari_taban_pct": {
+      "2": 40,
+      "3": 70
+    },
+    "_diger_uyari_taban_aciklama": "Kış dışı MGM uyarısı (sağanak, fırtına) için taban. 15-16 Ekim 2026'da turuncu sağanak uyarısıyla il geneli tatil oldu, ama turuncu yağmur uyarısı çoğu zaman tatil getirmiyor: turuncuda %40 (sınırda), kırmızıda %70. Sarıda taban yok.",
+    "sessiz_aylar": [
+      10,
+      4
+    ],
+    "sessiz_esik_pct": 20,
+    "_sessiz_aciklama": "Ekim ve Nisan'da (sağanak/fırtına dönemi) tahmin her akşam hesaplanıp history.csv'ye yazılır, ama mesaj ve anket sadece ihtimal sessiz_esik_pct ve üstündeyse gider."
   },
   "mgm": {
     "aktif": true,

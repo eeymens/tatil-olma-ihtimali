@@ -122,7 +122,9 @@ class TestForecast(unittest.TestCase):
     def test_mgm_missing_renormalizes(self):
         w = forecast.extract_day(fake_weather(snow=12), "2026-12-07", 0, 8)
         w["uyari_seviye"] = None
-        self.assertEqual(forecast.score(w, CFG)[0], 50)  # 0.40 / 0.80
+        a = CFG["tahmin"]["agirliklar"]
+        # sadece kar tam puan (tmax 10°C: soğuk+yağış yok); uyarı ağırlığı paydadan çıkar
+        self.assertEqual(forecast.score(w, CFG)[0], round(100 * a["kar"] / (1 - a["uyari"])))
 
 
 class TestForecastV2(unittest.TestCase):
@@ -144,6 +146,59 @@ class TestForecastV2(unittest.TestCase):
         self.assertEqual(forecast.score(w, CFG)[0], 75)
         w.update({"uyari_seviye": 2, "uyari_kis": False})  # rüzgar uyarısı: taban yok
         self.assertLess(forecast.score(w, CFG)[0], 50)
+
+    def test_cold_wet_component(self):
+        # 6 Şubat 2025 tipi: kar yok, gündüz 5°C, 15 mm yağış -> eskiden %4'tü
+        def pct(**kw):
+            w = forecast.extract_day(fake_weather(**kw), "2026-12-07", 0, 8)
+            w.update({"uyari_seviye": None, "uyari_kis": None})
+            return forecast.score(w, CFG)
+        p, contrib = pct(precip=15, tmin=0.5, tmax=5.1, night_temp=0.7)
+        self.assertGreaterEqual(p, 35)
+        self.assertEqual(max(contrib, key=contrib.get), "soguk_yagis")
+        # ikisi birlikte olmalı: soğuk ama kuru, ya da yağışlı ama ılık gün puan almaz
+        self.assertEqual(pct(precip=0, tmin=-1, tmax=3, night_temp=3)[1]["soguk_yagis"], 0)
+        self.assertEqual(pct(precip=20, tmin=6, tmax=12, night_temp=7)[1]["soguk_yagis"], 0)
+        # sıradan kış günü (12°C, hafif yağmur) düşük kalmalı
+        self.assertLess(pct(precip=5, tmin=7, tmax=12, night_temp=8)[0], 10)
+
+    def test_other_warning_floor(self):
+        # 15 Ekim 2026: turuncu sağanak uyarısı, sıcak hava -> kış tabanı değil, diğer taban
+        w = forecast.extract_day(fake_weather(precip=60, tmin=15, tmax=17, night_temp=16),
+                                 "2026-12-07", 0, 8)
+        w.update({"uyari_seviye": 2, "uyari_kis": False})
+        self.assertEqual(forecast.score(w, CFG)[0], CFG["tahmin"]["diger_uyari_taban_pct"]["2"])
+        w["uyari_seviye"] = 1  # sarı yağmur uyarısının tabanı yok
+        self.assertLess(forecast.score(w, CFG)[0], 20)
+
+    def test_weights_sum_to_one(self):
+        self.assertAlmostEqual(sum(CFG["tahmin"]["agirliklar"].values()), 1.0, places=6)
+
+    def test_recompute_script(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+        import kural_yeniden_hesapla as k
+        rows = [{"tarih": "2025-02-06", "snow_cm": "0", "precip_mm": "14.9", "tmin": "0.5",
+                 "tmax": "5.1", "night_tmin": "0.7", "night_icy_mm": "0",
+                 "night_snow_cm": "0", "night_gust_max": "38.5", "uyari_seviye": "",
+                 "uyari_kis": "", "kural_pct": "4"},
+                {"tarih": "2026-12-07", "snow_cm": "0", "precip_mm": "7", "tmin": "2",
+                 "tmax": "4", "night_tmin": "3", "night_icy_mm": "0", "night_snow_cm": "0",
+                 "night_gust_max": "20", "uyari_seviye": "1", "uyari_kis": "1",
+                 "kural_pct": "50"}]
+        ch = k.recompute(CFG, rows)
+        self.assertEqual(ch[0][0], "2025-02-06")
+        self.assertGreater(int(rows[0]["kural_pct"]), 30)
+        self.assertGreaterEqual(int(rows[1]["kural_pct"]), 50)  # kış tabanı korunur
+
+    def test_quiet_months(self):
+        from datetime import date
+        res = {"date": date(2026, 10, 20), "pct": 5, "model": None}
+        with mock.patch.object(game, "load", return_value={"tatil_bitis": None}):
+            self.assertTrue(forecast.is_quiet(res, CFG))
+            self.assertFalse(forecast.is_quiet({**res, "pct": 45}, CFG))
+            self.assertFalse(forecast.is_quiet({**res, "date": date(2026, 12, 8)}, CFG))
+        self.assertTrue(common.is_school_day(date(2026, 10, 20), CFG))
+        self.assertFalse(common.is_school_day(date(2027, 4, 23), CFG))
 
     def test_target_date(self):
         self.assertEqual(forecast.target_date(datetime(2026, 12, 6, 19, 43, tzinfo=TZ)).day, 7)

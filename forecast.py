@@ -110,6 +110,12 @@ def score(w: dict, cfg: dict) -> tuple[int, dict]:
                        e["ruzgar_hamle_kmh_tam"]),
         "yagis": ramp(w["precip_mm"], e["yagis_mm_baslangic"], e["yagis_mm_tam"]),
     }
+    if "soguk_yagis" in a:
+        # Kocaeli'de tatillerin çoğu "kar" değil, gündüz bile soğuk + yağışlı günler:
+        # tmax düştükçe ve yağış arttıkça puan artar, ikisi birlikte olmalı (çarpım).
+        comps["soguk_yagis"] = (
+            ramp(w["tmax"], e["soguk_yagis_tmax_baslangic"], e["soguk_yagis_tmax_tam"])
+            * ramp(w["precip_mm"], e["soguk_yagis_mm_baslangic"], e["soguk_yagis_mm_tam"]))
     if lv is None:
         a.pop("uyari", None)  # MGM'ye ulaşılamadıysa bu bileşeni hesaptan çıkar
     else:
@@ -119,8 +125,11 @@ def score(w: dict, cfg: dict) -> tuple[int, dict]:
     pct = round(sum(contrib.values()) * 100)
     # MGM kış uyarısı (kar/buzlanma/soğuk) verdiyse ihtimal bunun altına inmesin:
     # 7 Aralık 2026'da model %8 derken valilik MGM'nin kar uyarısıyla tatil etti.
-    if lv and w.get("uyari_kis"):
-        floor = cfg["tahmin"].get("kis_uyarisi_taban_pct", {}).get(str(lv), 0)
+    # Kış dışı uyarı (sağanak/fırtına) için daha düşük bir taban: 15-16 Ekim 2026'da
+    # turuncu sağanak uyarısıyla il geneli tatil oldu.
+    if lv:
+        key = "kis_uyarisi_taban_pct" if w.get("uyari_kis") else "diger_uyari_taban_pct"
+        floor = cfg["tahmin"].get(key, {}).get(str(lv), 0)
         if floor > pct:
             contrib["uyari"] += (floor - pct) / 100
             pct = floor
@@ -130,8 +139,10 @@ def score(w: dict, cfg: dict) -> tuple[int, dict]:
 def reason(w: dict, pct: int, contrib: dict) -> str:
     top = [k for k, v in sorted(contrib.items(), key=lambda kv: -kv[1]) if v > 0.01][:2]
     if not top:
-        return "Kar, don veya buzlanma riski görünmüyor; normal bir okul günü bekleniyor."
+        return "Kar, don, buzlanma ya da fırtına riski görünmüyor; normal bir okul günü bekleniyor."
     parca = {
+        "soguk_yagis": (f"gündüz en sıcak ilçe bile {w['tmax']:.0f}°C'de kalıyor ve "
+                        f"{w['precip_mm']:.0f} mm yağış var"),
         "kar": f"{w['snow_cm']:.1f} cm kar bekleniyor",
         "buzlanma": f"gece sıfırın altında {w['night_icy_mm']:.1f} mm yağış buzlanma riski yaratıyor",
         "don": f"gece sıcaklık {w['night_tmin']:.0f}°C'ye düşüyor",
@@ -167,6 +178,19 @@ def compute(cfg: dict) -> dict:
     m = model.predict(w)
     return {"date": tomorrow, "w": w, "pct": pct, "contrib": contrib,
             "model": m, "school_day": is_school_day(tomorrow, cfg)}
+
+
+def is_quiet(res: dict, cfg: dict) -> bool:
+    """Ekim/Nisan gibi kış dışı aylarda ihtimal düşükse grubu her akşam rahatsız etme.
+    Önceden ilan edilmiş çok günlü tatil varsa sessiz kalınmaz (anket yok mesajı gitsin)."""
+    t = cfg["tahmin"]
+    if res["date"].month not in t.get("sessiz_aylar", []):
+        return False
+    tb = game.load().get("tatil_bitis")
+    if tb and res["date"].isoformat() <= tb:
+        return False
+    p, _ = bot_vote(res)
+    return max(p, res["pct"]) < t.get("sessiz_esik_pct", 0)
 
 
 def bot_vote(res: dict) -> tuple[int, int]:
@@ -226,7 +250,11 @@ def main() -> int:
         return 0
     msg = build_message(res, cfg, args.test)
     print(msg)
-    send_telegram(msg)
+    quiet = is_quiet(res, cfg) and not args.test
+    if quiet:
+        log.info("Sessiz ay ve ihtimal düşük (%%%d): mesaj/anket yok, sadece kayıt.", res["pct"])
+    else:
+        send_telegram(msg)
 
     if args.test:
         game.send_test_poll(res, cfg)
@@ -234,7 +262,8 @@ def main() -> int:
 
     if res["school_day"]:
         history.upsert(res)
-        game.on_forecast(res, cfg)
+        if not quiet:
+            game.on_forecast(res, cfg)
     st = game.load()
     st["son_tahmin"] = res["date"].isoformat()
     game.save(st)
