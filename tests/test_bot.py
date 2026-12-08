@@ -331,6 +331,29 @@ class TestModel(TempData):
         self.assertIsNone(model._x(r)[history.FEATURES.index("uyari_seviye")])
 
 
+class TestModelGuards(TempData):
+    def test_sign_constraint(self):
+        # Veride kar arttıkça tatil azalıyor gibi görünse bile '+' kısıtlı ağırlık eksiye düşmez.
+        X = [[10.0, 5.0], [8.0, 6.0], [0.0, -2.0], [0.5, -3.0], [0.0, 8.0], [1.0, -1.0]]
+        y = [0, 0, 1, 1, 0, 1]
+        free = model.fit(X, y, 0.01, iters=500)
+        tied = model.fit(X, y, 0.01, iters=500, signs=["+", ""])
+        self.assertLess(free["w"][0], 0)
+        self.assertGreaterEqual(tied["w"][0], 0)
+
+    def test_game_needs_enough_holidays(self):
+        rep = {"durum": "tamam", "params": {"w": [0.0] * len(history.FEATURES)}, "n": 30,
+               "pozitif": 9, "kaynaklar": {}, "zor_gun": 10, "isabet_model": 0.7,
+               "isabet_kural": 0.5, "brier_model": 0.2, "brier_kural": 0.3,
+               "daha_iyi": True, "oynar": False, "oyun_min_tatil": 15}
+        self.assertIn("oyunda kurallar oynuyor", model.report(rep, False))
+        res = make_res(pct=20)
+        res["model"] = {"pct": 90, "n": 30, "daha_iyi": True, "oynar": False}
+        self.assertEqual(forecast.bot_vote(res), (20, 0))
+        res["model"]["oynar"] = True
+        self.assertEqual(forecast.bot_vote(res), (90, 1))
+
+
 class TestBackfillFile(TempData):
     def test_file_mode(self):
         import backfill

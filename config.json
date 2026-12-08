@@ -118,7 +118,16 @@
   "model": {
     "min_gun": 20,
     "min_tatil": 3,
-    "l2": 0.05
+    "l2": 0.05,
+    "oyun_min_tatil": 15,
+    "isaretler": {
+      "snow_cm": "+",
+      "night_snow_cm": "+",
+      "night_icy_mm": "+",
+      "uyari_seviye": "+",
+      "uyari_kis": "+"
+    },
+    "_isaretler_aciklama": "'+' = ağırlık eksiye düşemez (ör. 'kar arttıkça tatil ihtimali azalır' öğrenilemez), '-' = artıya çıkamaz. Az veride tesadüfi ters ilişkileri engeller."
   },
   "valilik": {
     "kaynaklar": [

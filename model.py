@@ -45,8 +45,21 @@ def _z(x: list[float | None], mean: list[float], std: list[float]) -> list[float
     return [0.0 if v is None else (v - m) / s for v, m, s in zip(x, mean, std)]
 
 
+def _signs(cfg_model: dict) -> list[str]:
+    isaret = cfg_model.get("isaretler", {})
+    return [isaret.get(k, "") for k in history.FEATURES]
+
+
+def _project(w: list[float], signs: list[str] | None) -> list[float]:
+    """İşaret kısıtı: '+' olan ağırlık eksiye, '-' olan artıya geçemez."""
+    if not signs:
+        return w
+    return [max(0.0, v) if s == "+" else min(0.0, v) if s == "-" else v
+            for v, s in zip(w, signs)]
+
+
 def fit(X: list[list[float | None]], y: list[int], l2: float, iters: int = 3000,
-        lr: float = 0.1):
+        lr: float = 0.1, signs: list[str] | None = None):
     n, d = len(X), len(X[0])
     mean, std, known = [], [], []
     for j in range(d):
@@ -66,7 +79,7 @@ def fit(X: list[list[float | None]], y: list[int], l2: float, iters: int = 3000,
             for j in range(d):
                 gw[j] += err * zi[j]
         b -= lr * gb / n
-        w = [w[j] - lr * (gw[j] / n + l2 * w[j]) for j in range(d)]
+        w = _project([w[j] - lr * (gw[j] / n + l2 * w[j]) for j in range(d)], signs)
     return {"mean": mean, "std": std, "w": w, "b": b, "bilinen": known}
 
 
@@ -102,10 +115,11 @@ def train(cfg: dict) -> dict:
 
     X = [d[0] for d in data]
     y = [d[1] for d in data]
+    signs = _signs(mc)
     # leave-one-out: her günü dışarıda bırakıp kalanla eğit, o günü tahmin et
     loo = []
     for i in range(n):
-        p = fit(X[:i] + X[i + 1:], y[:i] + y[i + 1:], mc["l2"], iters=800)
+        p = fit(X[:i] + X[i + 1:], y[:i] + y[i + 1:], mc["l2"], iters=800, signs=signs)
         loo.append(prob(p, X[i]))
 
     # Karşılaştırma sadece "zor" günlerde (varsayılan sıradan kış günleri hariç):
@@ -117,7 +131,11 @@ def train(cfg: dict) -> dict:
     brier_kural, acc_kural = _brier_isabet([(data[i][2] or 0.0, y[i]) for i in zor])
     brier_tum, acc_tum = _brier_isabet(list(zip(loo, y)))
 
-    params = fit(X, y, mc["l2"])
+    params = fit(X, y, mc["l2"], signs=signs)
+    daha_iyi = brier_model is not None and brier_model < brier_kural
+    # Az tatil günüyle "kurallardan iyi" çıkması şans olabilir: oyunda kuralların yerine
+    # geçmesi için yeterli tatil günü de birikmiş olmalı.
+    oyun_min = mc.get("oyun_min_tatil", 0)
     rep.update({
         "durum": "tamam",
         "params": params,
@@ -126,7 +144,9 @@ def train(cfg: dict) -> dict:
         "brier_model": brier_model, "brier_kural": brier_kural,
         "isabet_model": acc_model, "isabet_kural": acc_kural,
         "brier_model_tum": brier_tum, "isabet_model_tum": acc_tum,
-        "daha_iyi": brier_model is not None and brier_model < brier_kural,
+        "daha_iyi": daha_iyi,
+        "oynar": daha_iyi and pos >= oyun_min,
+        "oyun_min_tatil": oyun_min,
         "egitim_zamani": datetime.now().isoformat(timespec="seconds"),
     })
     return rep
@@ -139,7 +159,7 @@ def predict(w: dict) -> dict | None:
         return None
     x = [None if w.get(k) is None else float(w[k]) for k in history.FEATURES]
     return {"pct": round(prob(m["params"], x) * 100), "n": m["n"],
-            "daha_iyi": m.get("daha_iyi", False)}
+            "daha_iyi": m.get("daha_iyi", False), "oynar": m.get("oynar", False)}
 
 
 def report(rep: dict, test: bool) -> str:
@@ -148,8 +168,13 @@ def report(rep: dict, test: bool) -> str:
         return (f"{head}🤖 <b>Model eğitimi</b>: henüz yeterli veri yok "
                 f"({rep['n']} etiketli gün, {rep['pozitif']} tatil). "
                 "Veri toplanmaya devam ediyor.")
-    kazanan = "Model kurallardan daha isabetli, oyunda artık model oynuyor." if rep["daha_iyi"] \
-        else "Kurallar hâlâ daha iyi, oyunda kurallar oynamaya devam ediyor."
+    if rep.get("oynar"):
+        kazanan = "Model kurallardan daha isabetli, oyunda artık model oynuyor."
+    elif rep["daha_iyi"]:
+        kazanan = (f"Model kurallardan daha isabetli ama {rep['oyun_min_tatil']} tatil günü "
+                   f"birikene kadar ({rep['pozitif']} var) oyunda kurallar oynuyor.")
+    else:
+        kazanan = "Kurallar hâlâ daha iyi, oyunda kurallar oynamaya devam ediyor."
     ws = sorted(zip(history.FEATURES, rep["params"]["w"]), key=lambda kv: -abs(kv[1]))[:3]
     onemli = ", ".join(f"{k} ({v:+.2f})" for k, v in ws)
     kay = ", ".join(f"{k} {v}" for k, v in rep.get("kaynaklar", {}).items())

@@ -170,9 +170,10 @@ def compute(cfg: dict) -> dict:
 
 
 def bot_vote(res: dict) -> tuple[int, int]:
-    """Botun oyundaki tahmini: model kurallardan iyiyse model, değilse kural yüzdesi."""
+    """Botun oyundaki tahmini: model kurallardan iyi ve yeterli tatil görmüşse model,
+    değilse kural yüzdesi."""
     m = res["model"]
-    p = m["pct"] if m and m.get("daha_iyi") else res["pct"]
+    p = m["pct"] if m and m.get("oynar") else res["pct"]
     return p, int(p >= 50)
 
 

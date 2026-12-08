@@ -155,7 +155,9 @@ Bilinmesi gereken bir sınırlama: Telegram oyların ne zaman verildiğini bildi
 
 - Her okul günü akşam tahmininin bütün girdileri `data/history.csv`'ye yazılır. Gerçekleşen sonuç da oyunla aynı mekanizmayla `etiket` sütununa işlenir.
 - Her pazar `model.py` lojistik regresyon eğitir. Kural tabanlı skorla karşılaştırmak için leave-one-out yöntemiyle isabet ve Brier skoru hesaplar.
-- En az 20 etiketli gün ve en az 3 tatil günü birikince eğitim başlar. Model kurallardan iyiyse akşam mesajında *"🤖 Öğrenen model: %X"* satırı çıkar ve oyunda bot modelin tahminini oynar.
+- En az 20 etiketli gün ve en az 3 tatil günü birikince eğitim başlar. Akşam mesajında *"🤖 Öğrenen model: %X"* satırı çıkar.
+- Oyunda botun yerine modelin oynaması için iki şart var: model zor günlerde kurallardan isabetli olmalı **ve** en az 15 tatil günü görmüş olmalı (`config.json` → `model.oyun_min_tatil`). Az veride "kurallardan iyi" çıkmak şans olabilir.
+- **İşaret kısıtları** (`model.isaretler`): kar, gece karı, buzlanma ve MGM uyarısının ağırlığı eksiye düşemez. Az veride model "kar arttıkça tatil azalıyor" gibi tesadüfi ters ilişkiler öğrenebiliyor (ör. 18 Mart 2022'de 13 cm kara rağmen il geneli tatil yoktu, 6-7 Şubat 2025'te arşiv 0 cm gösterirken buzlanmadan tatil oldu). Kısıt bunu engeller, ilişki gerçekten varsa ağırlık 0'da kalır.
 - **Geçmiş gün eklemek için** Actions → **Geçmiş veri ekle** workflow'unu çalıştır. Tarih(ler)i, tatil olup olmadığını ve biliyorsan o günkü MGM uyarısını gir. Open-Meteo'nun tahmin arşivinden o günün verisi çekilip etiketiyle `history.csv`'ye yazılır.
 - **Toplu geçmiş veri:** `data/gecmis_etiketler.csv` haberlerle doğrulanmış 2022–2026 günlerini tutar. Workflow'u **dosyadan** kutusu işaretli çalıştırınca hepsi eklenir ve model eğitilir. Dosyaya satır ekleyerek büyütebilirsin. Veri bilerek şu kurallarla veriliyor:
   - **Bilinmeyen MGM uyarısı boş kalır, 0 yazılmaz.** Geçmiş günlerin uyarısı arşivlenmiyor. 0 yazsaydık model "uyarı yokken de tatil oluyor" diye yanlış öğrenirdi. Model boş değerleri "ortalama" kabul eder, böylece o satırlar uyarı ağırlığını hiç etkilemez. Kural skoru da o günlerde uyarıyı hesaptan çıkarır.
