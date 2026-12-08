@@ -17,10 +17,16 @@ from common import (DATA, admin_id, load_config, load_json, log, save_json, send
 MODEL_PATH = DATA / "model.json"
 
 
-def _x(row: dict) -> list[float] | None:
+def _val(v) -> float | None:
+    """Boş/None = bilinmiyor. Bilinmeyen değer 0 sayılmaz (ör. geçmiş günlerin MGM uyarısı)."""
+    if v in ("", None):
+        return None
+    return float(v)
+
+
+def _x(row: dict) -> list[float | None] | None:
     try:
-        return [float(row[k]) if row.get(k) not in ("", None) else 0.0
-                for k in history.FEATURES]
+        return [_val(row.get(k)) for k in history.FEATURES]
     except (TypeError, ValueError):
         return None
 
@@ -33,11 +39,24 @@ def _sigmoid(z: float) -> float:
     return 1.0 / (1.0 + math.exp(-z))
 
 
-def fit(X: list[list[float]], y: list[int], l2: float, iters: int = 3000, lr: float = 0.1):
+def _z(x: list[float | None], mean: list[float], std: list[float]) -> list[float]:
+    # Bilinmeyen özellik standartlaştırılmış uzayda 0 = "ortalama" olur: o satır
+    # bu özelliğin ağırlığını ne yukarı ne aşağı iter, tahmine de katkı vermez.
+    return [0.0 if v is None else (v - m) / s for v, m, s in zip(x, mean, std)]
+
+
+def fit(X: list[list[float | None]], y: list[int], l2: float, iters: int = 3000,
+        lr: float = 0.1):
     n, d = len(X), len(X[0])
-    mean = [sum(r[j] for r in X) / n for j in range(d)]
-    std = [math.sqrt(sum((r[j] - mean[j]) ** 2 for r in X) / n) or 1.0 for j in range(d)]
-    Z = [[(r[j] - mean[j]) / std[j] for j in range(d)] for r in X]
+    mean, std, known = [], [], []
+    for j in range(d):
+        col = [r[j] for r in X if r[j] is not None]
+        m = sum(col) / len(col) if col else 0.0
+        sd = math.sqrt(sum((v - m) ** 2 for v in col) / len(col)) if col else 0.0
+        mean.append(m)
+        std.append(sd or 1.0)
+        known.append(len(col))
+    Z = [_z(r, mean, std) for r in X]
     w, b = [0.0] * d, 0.0
     for _ in range(iters):
         gw, gb = [0.0] * d, 0.0
@@ -48,47 +67,66 @@ def fit(X: list[list[float]], y: list[int], l2: float, iters: int = 3000, lr: fl
                 gw[j] += err * zi[j]
         b -= lr * gb / n
         w = [w[j] - lr * (gw[j] / n + l2 * w[j]) for j in range(d)]
-    return {"mean": mean, "std": std, "w": w, "b": b}
+    return {"mean": mean, "std": std, "w": w, "b": b, "bilinen": known}
 
 
-def prob(params: dict, x: list[float]) -> float:
-    z = sum(wj * (xj - m) / s for wj, xj, m, s in
-            zip(params["w"], x, params["mean"], params["std"])) + params["b"]
-    return _sigmoid(z)
+def prob(params: dict, x: list[float | None]) -> float:
+    z = sum(wj * zj for wj, zj in zip(params["w"], _z(x, params["mean"], params["std"])))
+    return _sigmoid(z + params["b"])
+
+
+def _brier_isabet(pairs: list[tuple[float, int]]) -> tuple[float | None, float | None]:
+    if not pairs:
+        return None, None
+    n = len(pairs)
+    return (round(sum((p - t) ** 2 for p, t in pairs) / n, 4),
+            round(sum((p >= 0.5) == t for p, t in pairs) / n, 3))
 
 
 def train(cfg: dict) -> dict:
     mc = cfg["model"]
-    data = [(x, int(r["etiket"]), float(r["kural_pct"] or 0) / 100)
-            for r in history.rows()
-            if r.get("etiket") in ("0", "1") and (x := _x(r)) is not None]
+    data = []
+    for r in history.rows():
+        if r.get("etiket") not in ("0", "1") or (x := _x(r)) is None:
+            continue
+        kural = float(r["kural_pct"]) / 100 if r.get("kural_pct") not in ("", None) else None
+        data.append((x, int(r["etiket"]), kural, r.get("kaynak") or "canli"))
     n = len(data)
-    pos = sum(y for _, y, _ in data)
-    rep = {"n": n, "pozitif": pos}
+    pos = sum(y for _, y, _, _ in data)
+    rep = {"n": n, "pozitif": pos,
+           "kaynaklar": {k: sum(1 for d in data if d[3] == k)
+                         for k in sorted({d[3] for d in data})}}
     if n < mc["min_gun"] or pos < mc["min_tatil"] or n - pos < mc["min_tatil"]:
         rep["durum"] = "yetersiz_veri"
         return rep
 
-    X = [x for x, _, _ in data]
-    y = [yy for _, yy, _ in data]
+    X = [d[0] for d in data]
+    y = [d[1] for d in data]
     # leave-one-out: her günü dışarıda bırakıp kalanla eğit, o günü tahmin et
     loo = []
     for i in range(n):
         p = fit(X[:i] + X[i + 1:], y[:i] + y[i + 1:], mc["l2"], iters=800)
         loo.append(prob(p, X[i]))
-    brier_model = sum((p - t) ** 2 for p, t in zip(loo, y)) / n
-    brier_kural = sum((k - t) ** 2 for (_, t, k) in data) / n
-    acc_model = sum((p >= 0.5) == t for p, t in zip(loo, y)) / n
-    acc_kural = sum((k >= 0.5) == t for (_, t, k) in data) / n
+
+    # Karşılaştırma sadece "zor" günlerde (varsayılan sıradan kış günleri hariç):
+    # o günler herkes için kolay, model ile kuralları ayırt etmez, isabeti şişirir.
+    zor = [i for i, d in enumerate(data) if d[3] != "varsayim" and d[2] is not None]
+    if not zor:
+        zor = [i for i, d in enumerate(data) if d[2] is not None] or list(range(n))
+    brier_model, acc_model = _brier_isabet([(loo[i], y[i]) for i in zor])
+    brier_kural, acc_kural = _brier_isabet([(data[i][2] or 0.0, y[i]) for i in zor])
+    brier_tum, acc_tum = _brier_isabet(list(zip(loo, y)))
 
     params = fit(X, y, mc["l2"])
     rep.update({
         "durum": "tamam",
         "params": params,
         "ozellikler": history.FEATURES,
-        "brier_model": round(brier_model, 4), "brier_kural": round(brier_kural, 4),
-        "isabet_model": round(acc_model, 3), "isabet_kural": round(acc_kural, 3),
-        "daha_iyi": brier_model < brier_kural,
+        "zor_gun": len(zor),
+        "brier_model": brier_model, "brier_kural": brier_kural,
+        "isabet_model": acc_model, "isabet_kural": acc_kural,
+        "brier_model_tum": brier_tum, "isabet_model_tum": acc_tum,
+        "daha_iyi": brier_model is not None and brier_model < brier_kural,
         "egitim_zamani": datetime.now().isoformat(timespec="seconds"),
     })
     return rep
@@ -99,7 +137,7 @@ def predict(w: dict) -> dict | None:
     m = load_json(MODEL_PATH, None)
     if not m or m.get("durum") != "tamam" or m.get("ozellikler") != history.FEATURES:
         return None
-    x = [float(w.get(k) or 0) for k in history.FEATURES]
+    x = [None if w.get(k) is None else float(w[k]) for k in history.FEATURES]
     return {"pct": round(prob(m["params"], x) * 100), "n": m["n"],
             "daha_iyi": m.get("daha_iyi", False)}
 
@@ -114,9 +152,10 @@ def report(rep: dict, test: bool) -> str:
         else "Kurallar hâlâ daha iyi, oyunda kurallar oynamaya devam ediyor."
     ws = sorted(zip(history.FEATURES, rep["params"]["w"]), key=lambda kv: -abs(kv[1]))[:3]
     onemli = ", ".join(f"{k} ({v:+.2f})" for k, v in ws)
-    return (f"{head}🤖 <b>Model eğitildi</b> · {rep['n']} gün, {rep['pozitif']} tatil\n"
-            f"Isabet (LOO): model %{rep['isabet_model'] * 100:.0f} · kurallar "
-            f"%{rep['isabet_kural'] * 100:.0f}\n"
+    kay = ", ".join(f"{k} {v}" for k, v in rep.get("kaynaklar", {}).items())
+    return (f"{head}🤖 <b>Model eğitildi</b> · {rep['n']} gün ({kay}), {rep['pozitif']} tatil\n"
+            f"Zor günlerde ({rep['zor_gun']}) isabet (LOO): model "
+            f"%{rep['isabet_model'] * 100:.0f} · kurallar %{rep['isabet_kural'] * 100:.0f}\n"
             f"Brier (düşük iyi): model {rep['brier_model']:.3f} · kurallar "
             f"{rep['brier_kural']:.3f}\n"
             f"En etkili özellikler: {onemli}\n{kazanan}")

@@ -156,7 +156,15 @@ Bilinmesi gereken bir sınırlama: Telegram oyların ne zaman verildiğini bildi
 - Her okul günü akşam tahmininin bütün girdileri `data/history.csv`'ye yazılır. Gerçekleşen sonuç da oyunla aynı mekanizmayla `etiket` sütununa işlenir.
 - Her pazar `model.py` lojistik regresyon eğitir. Kural tabanlı skorla karşılaştırmak için leave-one-out yöntemiyle isabet ve Brier skoru hesaplar.
 - En az 20 etiketli gün ve en az 3 tatil günü birikince eğitim başlar. Model kurallardan iyiyse akşam mesajında *"🤖 Öğrenen model: %X"* satırı çıkar ve oyunda bot modelin tahminini oynar.
-- **Geçmiş gün eklemek için** Actions → **Geçmiş veri ekle** workflow'unu çalıştır. Tarih(ler)i, tatil olup olmadığını ve varsa o günkü MGM uyarısını gir. Open-Meteo'nun tahmin arşivinden o günün verisi çekilip etiketiyle `history.csv`'ye yazılır. Geçmiş kışlardaki tatil günlerini ve normal günleri ekleyerek modeli hızlandırabilirsin.
+- **Geçmiş gün eklemek için** Actions → **Geçmiş veri ekle** workflow'unu çalıştır. Tarih(ler)i, tatil olup olmadığını ve biliyorsan o günkü MGM uyarısını gir. Open-Meteo'nun tahmin arşivinden o günün verisi çekilip etiketiyle `history.csv`'ye yazılır.
+- **Toplu geçmiş veri:** `data/gecmis_etiketler.csv` haberlerle doğrulanmış 2022–2026 günlerini tutar. Workflow'u **dosyadan** kutusu işaretli çalıştırınca hepsi eklenir ve model eğitilir. Dosyaya satır ekleyerek büyütebilirsin. Veri bilerek şu kurallarla veriliyor:
+  - **Bilinmeyen MGM uyarısı boş kalır, 0 yazılmaz.** Geçmiş günlerin uyarısı arşivlenmiyor. 0 yazsaydık model "uyarı yokken de tatil oluyor" diye yanlış öğrenirdi. Model boş değerleri "ortalama" kabul eder, böylece o satırlar uyarı ağırlığını hiç etkilemez. Kural skoru da o günlerde uyarıyı hesaptan çıkarır.
+  - **Sadece il geneli tatil = 1.** Sadece bir ilçede ya da sadece taşımalı eğitimde tatil olan günler 0'dır (`zor_negatif`). Kar yağıp okulun açık kaldığı bu günler modelin en çok öğrendiği günler.
+  - **Sıradan kış günleri** (`normal_aday`, `kaynak=varsayim`): Sadece tatil ve karlı günleri vermek, modele "kış günlerinin yarısı tatil" gibi saçma bir oran öğretir. Bu yüzden sıradan günler de 0 olarak eklenir. Etiketleri varsayım olduğu için hava verisi kar, buzlanma ya da don gösterirse o gün **atlanır**.
+  - **Tarih özelliği yok.** Tatiller 2022 Mart, 2025 Şubat ve 2026 Ocak'ta toplanıyor. Model yıla ya da aya bakamaz, sadece havaya bakar.
+  - **Canlı kayıtlar ezilmez.** Akşam tahmininin yazdığı günlerin gerçek MGM uyarısı var, dosya onlara dokunmaz.
+  - Model ile kuralların karşılaştırması `varsayim` günleri hariç tutularak yapılır. O günler herkes için kolay ve isabeti şişirir.
+- `history.csv`'deki `kaynak` sütunu: `canli` (akşam tahmini), `gecmis` (haberle doğrulanmış), `varsayim` (sıradan kış günü).
 
 ### Valilik takibi
 
@@ -194,7 +202,7 @@ MGM'nin MeteoUYARI haritasını besleyen servis (`servis.mgm.gov.tr`) **resmi ol
 
 ```bash
 pip install -r requirements.txt
-python -m unittest discover tests        # ağ gerektirmez (17 test)
+python -m unittest discover tests        # ağ gerektirmez
 
 export TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=...
 python forecast.py --test

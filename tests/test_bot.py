@@ -311,6 +311,57 @@ class TestModel(TempData):
     def test_not_enough(self):
         self.assertEqual(model.train(CFG)["durum"], "yetersiz_veri")
 
+    def test_unknown_warning_is_not_zero(self):
+        # Geçmiş günlerin MGM uyarısı bilinmiyor: boş kalmalı, 0 ("uyarı yok") sayılmamalı.
+        # Bilinmeyen değer o özelliğin ağırlığını hiç etkilememeli.
+        X = [[1.0, None], [2.0, None], [3.0, 1.0], [4.0, 1.0], [0.0, 0.0]]
+        y = [0, 1, 1, 1, 0]
+        p = model.fit(X, y, 0.05, iters=200)
+        self.assertEqual(p["bilinen"], [5, 3])
+        self.assertAlmostEqual(p["mean"][1], 2 / 3)
+        # bilinmeyen uyarıyla tahmin = uyarı ortalamadaymış gibi
+        self.assertAlmostEqual(model.prob(p, [2.0, None]), model.prob(p, [2.0, 2 / 3]))
+
+        res = make_res("2025-02-20")
+        res["w"].update({"uyari_seviye": None, "uyari_kis": None})
+        res["kaynak"] = "gecmis"
+        history.upsert(res)
+        r = history.rows()[0]
+        self.assertEqual((r["uyari_seviye"], r["uyari_kis"], r["kaynak"]), ("", "", "gecmis"))
+        self.assertIsNone(model._x(r)[history.FEATURES.index("uyari_seviye")])
+
+
+class TestBackfillFile(TempData):
+    def test_file_mode(self):
+        import backfill
+        d = Path(self.tmp.name)
+        f = d / "etiket.csv"
+        f.write_text("tarih,etiket,uyari,kis,tur,not,kaynak\n"
+                     "2025-02-20,1,,,tatil,x,\n"
+                     "2024-12-10,0,,,normal_aday,x,\n"
+                     "2024-12-11,0,,,normal_aday,x,\n"
+                     "2026-12-07,1,,,tatil,x,\n", encoding="utf-8")
+        canli = make_res("2026-12-07")
+        history.upsert(canli)
+        history.set_label("2026-12-07", 1)
+        snowy = forecast.extract_day(fake_weather(day="2025-02-20", snow=8, night_temp=-2,
+                                                  night_precip=4), "2025-02-20", 0, 8)
+        clear = forecast.extract_day(fake_weather(day="2024-12-10"), "2024-12-10", 0, 8)
+        clear.update(kar_nokta="İzmit")
+        snowy.update(kar_nokta="Kartepe")
+        weather = {"2025-02-20": snowy, "2024-12-10": clear,
+                   "2024-12-11": dict(snowy, date="2024-12-11")}
+        with mock.patch.object(backfill, "fetch_day", side_effect=lambda c, dd: weather[dd.isoformat()]):
+            lines = backfill.run_file(CFG, str(f))
+        rows = {r["tarih"]: r for r in history.rows()}
+        self.assertEqual(rows["2025-02-20"]["etiket"], "1")
+        self.assertEqual(rows["2025-02-20"]["kaynak"], "gecmis")
+        self.assertEqual(rows["2025-02-20"]["uyari_seviye"], "")
+        self.assertEqual(rows["2024-12-10"]["kaynak"], "varsayim")
+        self.assertNotIn("2024-12-11", rows)           # karlı "normal" gün atlandı
+        self.assertEqual(rows["2026-12-07"]["uyari_seviye"], "1")  # canlı kayıt ezilmedi
+        self.assertIn("Atlananlar", "\n".join(lines))
+
 
 class TestWatcherFlow(TempData):
     def test_sources(self):

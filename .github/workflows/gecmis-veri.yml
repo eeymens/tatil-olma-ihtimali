@@ -4,9 +4,13 @@ name: Geçmiş veri ekle
 on:
   workflow_dispatch:
     inputs:
+      dosyadan:
+        description: "data/gecmis_etiketler.csv'deki bütün günleri ekle (aşağıdaki alanlar yok sayılır)"
+        type: boolean
+        default: false
       tarihler:
         description: "Tarihler (YYYY-AA-GG, birden fazlaysa boşlukla)"
-        required: true
+        required: false
         type: string
       etiket:
         description: "O gün(ler) tatil miydi?"
@@ -14,14 +18,18 @@ on:
         options: ["1", "0"]
         default: "1"
       uyari:
-        description: "MGM uyarı seviyesi (0 yok, 1 sarı, 2 turuncu, 3 kırmızı)"
+        description: "MGM uyarı seviyesi (bilinmiyor, 0 yok, 1 sarı, 2 turuncu, 3 kırmızı)"
         type: choice
-        options: ["0", "1", "2", "3"]
-        default: "0"
+        options: ["bilinmiyor", "0", "1", "2", "3"]
+        default: "bilinmiyor"
       kis:
         description: "Uyarı kar/buzlanma/soğuk için miydi?"
         type: boolean
         default: false
+      egit:
+        description: "Ekledikten sonra modeli de eğit"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -33,7 +41,7 @@ concurrency:
 jobs:
   ekle:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     env:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -43,6 +51,7 @@ jobs:
       ETIKET: ${{ inputs.etiket }}
       UYARI: ${{ inputs.uyari }}
       KIS: ${{ inputs.kis }}
+      DOSYADAN: ${{ inputs.dosyadan }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -52,9 +61,20 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Ekle
         run: |
-          KIS_FLAG=""
-          if [ "$KIS" = "true" ]; then KIS_FLAG="--kis"; fi
+          if [ "$DOSYADAN" = "true" ]; then
+            python backfill.py --dosya data/gecmis_etiketler.csv
+            exit 0
+          fi
+          if [ -z "$TARIHLER" ]; then echo "Tarih girilmedi"; exit 1; fi
+          UYARI_FLAG=""
+          if [ "$UYARI" != "bilinmiyor" ]; then
+            UYARI_FLAG="--uyari $UYARI"
+            if [ "$KIS" = "true" ]; then UYARI_FLAG="$UYARI_FLAG --kis"; fi
+          fi
           # shellcheck disable=SC2086
-          python backfill.py $TARIHLER --etiket "$ETIKET" --uyari "$UYARI" $KIS_FLAG
+          python backfill.py $TARIHLER --etiket "$ETIKET" $UYARI_FLAG
+      - name: Modeli eğit
+        if: ${{ inputs.egit }}
+        run: python model.py
       - name: Commit'le
         run: 'scripts/commit_state.sh "chore: geçmiş veri eklendi"'
