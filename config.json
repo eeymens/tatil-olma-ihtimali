@@ -267,5 +267,32 @@
     "her_calismada_max_detay_sayfasi": 10,
     "zaman_asimi_sn": 20,
     "uyari_icin_ardisik_hata": 5
+  },
+  "komsu": {
+    "aktif": true,
+    "_aciklama": "Akşam tahmini yapılmış ve Kocaeli henüz karar vermemişken komşu il hedef gün için İL GENELİ tatil ilan ederse: yeni ihtimal = max(eski + ekle, en_az), en fazla tavan_pct. Her il için günde bir mesaj. Taşımalı/ilçe kararları sayılmaz (valilik.kismi_tatil_ifadeleri).",
+    "tavan_pct": 95,
+    "iller": {
+      "İstanbul": {
+        "ekle": 30,
+        "en_az": 70,
+        "_gerekce": "Bulunan bütün il geneli İstanbul tatillerinde (Mart 2022, Şubat 2025, Ocak 2026, 15-16 Ekim 2026) Kocaeli de tatil etti; çoğunda İstanbul önce açıkladı."
+      },
+      "Sakarya": {
+        "ekle": 20,
+        "en_az": 60,
+        "_gerekce": "Mart 2022 ve 6 Şubat 2025'te Sakarya il geneliyle Kocaeli birlikte tatil etti. Sakarya sık sık sadece taşımalı tatil ediyor, onlar sayılmaz."
+      },
+      "Yalova": {
+        "ekle": 15,
+        "en_az": 50,
+        "_gerekce": "Mart 2022 ve Ekim 2026'da birlikte tatil; küçük ve kıyı ili, Kocaeli ile hava benzerliği daha zayıf."
+      },
+      "Bursa": {
+        "ekle": 10,
+        "en_az": 40,
+        "_gerekce": "Bursa il geneli tatili nadir (Mart 2022), genelde dağ ilçelerini kapatıyor; zayıf sinyal."
+      }
+    }
   }
 }

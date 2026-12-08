@@ -18,6 +18,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 from bs4 import BeautifulSoup
 
 import game
+import komsu
 import mgm
 from common import (DATA, admin_id, ca_bundle, find_keywords, html_escape, http_get, load_config,
                     load_json, log, now_tr, parse_day_count, save_json, send_message,
@@ -210,8 +211,9 @@ def check_source(s: dict, src: dict, vcfg: dict, cfg: dict, budget: list[int]) -
     for it in [i for i in items if canonical(i["url"]) not in s["seen"]]:
         title_hits = find_keywords(it["title"], all_kw)
         body = ""
-        if title_hits and primary:
-            body = fetch_body(it["url"], vcfg, verify)  # kaç gün olduğunu metinden okumak için
+        if title_hits:
+            # Kocaeli: kaç gün olduğunu okumak için; komşu: il geneli mi, hangi gün için
+            body = fetch_body(it["url"], vcfg, verify)
         elif not title_hits:
             if budget[0] <= 0:
                 continue  # metni bu tur okunamadı; görülmedi say, sonraki tur bakılsın
@@ -237,6 +239,11 @@ def check_source(s: dict, src: dict, vcfg: dict, cfg: dict, budget: list[int]) -
                 continue
             log.info("[%s] bildirildi: %s %s", src["ad"], it["title"], hits)
             # oyun/etiket: sadece Kocaeli'nin "ara verildi" anlamlı duyuruları sonuç sayılır
+            if not primary:
+                try:
+                    komsu.on_neighbor_announcement(src["ad"], full, now, cfg)
+                except Exception:  # noqa: BLE001
+                    log.exception("[%s] komşu güncellemesi yapılamadı", src["ad"])
             # Sadece taşımalı/ilçe tatili il geneli tatil değildir (etiket kuralı).
             if primary and not kismi and find_keywords(full, vcfg["tatil_sinyali_ifadeleri"]):
                 game.on_holiday_signal(cfg, parse_day_count(full), now, it["title"])

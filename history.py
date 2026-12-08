@@ -4,6 +4,9 @@ etiket: 1 = valilik eğitime ara verdi, 0 = okul vardı, boş = henüz belli de�
 kaynak: canli (akşam tahmini), gecmis (haberle doğrulanmış geçmiş gün),
         varsayim (sıradan kış günü, etiketi varsayıldı). Boş = canli.
 Boş özellik = bilinmiyor (ör. geçmiş günlerin MGM uyarısı). Model boşları 0 saymaz.
+komsu_tatil: o gün için komşu bir il (İstanbul, Sakarya, Yalova, Bursa) il geneli tatil
+        ilan etti mi (1/0, boş = bilinmiyor). Model özelliği DEĞİL: geçmiş satırlarda bu
+        bilgi yok, yeterli canlı veri birikince FEATURES'a eklenebilir.
 Bu dosya model eğitiminin ham verisi; elle düzeltebilirsin.
 """
 import csv
@@ -13,7 +16,8 @@ from common import DATA
 PATH = DATA / "history.csv"
 FEATURES = ["snow_cm", "precip_mm", "tmin", "tmax", "night_tmin", "night_icy_mm",
             "night_snow_cm", "night_gust_max", "uyari_seviye", "uyari_kis"]
-COLUMNS = ["tarih", *FEATURES, "kural_pct", "model_pct", "etiket", "kaynak"]
+# FEATURES dışındaki kayıt sütunları modele girmez.
+COLUMNS = ["tarih", *FEATURES, "kural_pct", "model_pct", "etiket", "kaynak", "komsu_tatil"]
 
 
 def rows() -> list[dict]:
@@ -49,11 +53,15 @@ def upsert(res: dict) -> None:
     w = res["w"]
     row = {"tarih": d, **{k: _fmt(w.get(k)) for k in FEATURES},
            "kural_pct": res["pct"], "model_pct": _fmt(res["model"]["pct"]) if res["model"] else "",
-           "etiket": "", "kaynak": res.get("kaynak", "")}
+           "etiket": "", "kaynak": res.get("kaynak", ""),
+           # canlı tahminde komşu kararı henüz yok = 0; geçmiş/varsayım günlerinde bilinmiyor
+           "komsu_tatil": "" if res.get("kaynak") in ("gecmis", "varsayim") else "0"}
     rs = rows()
     for r in rs:
         if r["tarih"] == d:
             row["etiket"] = r.get("etiket", "")
+            if r.get("komsu_tatil") not in ("", None):
+                row["komsu_tatil"] = r["komsu_tatil"]
             row["kaynak"] = row["kaynak"] or r.get("kaynak", "")
             r.update(row)
             break
@@ -68,6 +76,17 @@ def set_label(day: str, label: int) -> bool:
     for r in rs:
         if r["tarih"] == day:
             r["etiket"] = str(label)
+            _write(rs)
+            return True
+    return False
+
+
+def set_field(day: str, field: str, value: str) -> bool:
+    """Bir günün kayıt sütununu (ör. komsu_tatil) yazar. Satır yoksa False."""
+    rs = rows()
+    for r in rs:
+        if r["tarih"] == day:
+            r[field] = value
             _write(rs)
             return True
     return False
