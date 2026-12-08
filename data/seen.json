@@ -318,6 +318,12 @@
    "kaynak": "İstanbul",
    "title": "17.11.2026 İSTANBUL’DA KIŞLA MÜCADELE İÇİN TÜM KURUMLAR TEDBİRLERİNİ ALDI"
   },
+  "https://istanbul.gov.tr/istanbulun-39-ilcesinde-sifir-atik-calistaylari-duzenlenecek": {
+   "first_seen": "2026-12-08T13:52:38+03:00",
+   "kaynak": "İstanbul",
+   "notified": false,
+   "title": "08.12.2026 İSTANBUL’UN 39 İLÇESİNDE SIFIR ATIK ÇALIŞTAYLARI DÜZENLENECEK"
+  },
   "https://istanbul.gov.tr/istanbulun-sosyo-ekonomik-analizi-2025-tamamlandi": {
    "first_seen": "2026-12-08T04:57:38+03:00",
    "kaynak": "İstanbul",
@@ -413,6 +419,12 @@
    "kaynak": "Kocaeli",
    "notified": false,
    "title": "07.12.2026 Başiskele Diyanet Gençlik Merkezi’nden, Vali İlhami Aktaş’a Ziyaret"
+  },
+  "https://kocaeli.gov.tr/bati-karadenizde-firtinaaa-bekleniyor-": {
+   "first_seen": "2026-12-08T13:52:29+03:00",
+   "kaynak": "Kocaeli",
+   "notified": false,
+   "title": "08 Ara Batı Karadeniz’de Fırtına Bekleniyor !"
   },
   "https://kocaeli.gov.tr/denizlerimizde-bati-karadeniz-ve-marmarada-firtina-bekleniyor05122026": {
    "first_seen": "2026-12-07T15:12:25+03:00",
@@ -551,6 +563,18 @@
    "first_seen": "2026-12-07T00:26:04+03:00",
    "kaynak": "Kocaeli",
    "title": "04.12.2026 Vali İlhami Aktaş, Darıca Abdülhamid Han Camii ve Külliyesi Vakfını Ziyaret Etti"
+  },
+  "https://kocaeli.gov.tr/vali-ilhami-aktas-il-jandarma-komutanliginda-incelemelerde-bulundu26": {
+   "first_seen": "2026-12-08T13:52:29+03:00",
+   "kaynak": "Kocaeli",
+   "notified": false,
+   "title": "08.12.2026 Vali İlhami Aktaş, İl Jandarma Komutanlığında İncelemelerde Bulundu"
+  },
+  "https://kocaeli.gov.tr/vali-ilhami-aktas-kocaeli-sehir-hastanesinde-tedavi-goren-maden-iscilerini-ziyaret-etti": {
+   "first_seen": "2026-12-08T13:52:29+03:00",
+   "kaynak": "Kocaeli",
+   "notified": false,
+   "title": "08.12.2026 Vali İlhami Aktaş, Kocaeli Şehir Hastanesinde Tedavi Gören Maden İşçilerini Ziyaret Etti"
   },
   "https://kocaeli.gov.tr/vali-ilhami-aktas-ve-beraberindeki-heyet-sehit-hava-pilot-kd-ustegmen-halil-karabulutun-esini-ziyaret-etti": {
    "first_seen": "2026-12-07T00:26:04+03:00",
