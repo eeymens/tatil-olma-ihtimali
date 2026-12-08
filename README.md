@@ -160,7 +160,8 @@ Eşikler ve ağırlık, 15 etiketli "zor" günde (haberle doğrulanmış tatil v
 2. Kocaeli Valiliği "eğitime ara", "okullar tatil" gibi bir duyuru yayınlarsa (`tatil_sinyali_ifadeleri`) o gün **tatil** sayılır. Anket kapanır ve bilenler ile puan tablosu açıklanır.
    - Duyuruda "2 (İki) Gün" gibi bir süre geçiyorsa sonraki okul günleri de tatil sayılır, o akşamlar anket açılmaz.
 3. O okul günü saat **10:00**'a kadar duyuru gelmezse gün **okul var** olarak kapanır.
-4. Yanlış sonuçlanan bir gün olursa (ör. sadece taşımalı eğitime ara verildiyse) admin `/sonuc` ile düzeltir. Puanlar otomatik yeniden hesaplanır.
+4. Duyuruda sadece **taşımalı eğitim** ya da **bazı ilçeler** geçiyorsa (`kismi_tatil_ifadeleri`) ve "ilimiz genelinde tüm…" gibi bir il geneli ifadesi yoksa (`il_geneli_ifadeleri`), bildirim "il geneli tatil sayılmadı" notuyla gelir ve gün tatil sayılmaz. 8 Aralık 2026'da bot taşımalı kararını tatil saymıştı, bu kural ondan çıktı.
+5. Yine de yanlış sonuçlanan bir gün olursa admin `/sonuc` ile düzeltir. Puanlar otomatik yeniden hesaplanır.
 
 Hafta sonları, ara tatiller ve sezon dışı aylarda (Mayıs–Eylül) anket açılmaz. Ekim ve Nisan'da sadece ihtimal %20 ve üstündeyse açılır. Okul takvimi `config.json` → `takvim` altında, 2026-27 MEB takvimi girili. Yeni yılda güncellemen gerekir.
 

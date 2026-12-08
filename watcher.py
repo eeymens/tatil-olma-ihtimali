@@ -147,6 +147,18 @@ def fetch_source(src: dict, vcfg: dict) -> tuple[list[dict], list[str]]:
 
 
 # --- valilik --------------------------------------------------------------
+def is_partial(text: str, vcfg: dict) -> bool:
+    """Duyuru sadece taşımalı eğitim ya da bazı ilçeler için mi?
+
+    8 Aralık 2026: "il genelinde taşımalı eğitime ara" -> kısmi (il geneli tatil değil).
+    12 Ocak 2026: "taşımalı eğitime ara verilmişti ancak ... ilimiz genelinde resmi, özel
+    tüm ..." -> il geneli. İl geneli ifadesi varsa kısmi sayılmaz.
+    """
+    if not find_keywords(text, vcfg.get("kismi_tatil_ifadeleri", [])):
+        return False
+    return not find_keywords(text, vcfg.get("il_geneli_ifadeleri", []))
+
+
 def check_source(s: dict, src: dict, vcfg: dict, cfg: dict, budget: list[int]) -> None:
     ss = src_state(s, src["ad"])
     items, errors = fetch_source(src, vcfg)
@@ -208,9 +220,14 @@ def check_source(s: dict, src: dict, vcfg: dict, cfg: dict, budget: list[int]) -
         hits = title_hits or find_keywords(body, strong)
 
         if hits:
+            full = f"{it['title']} {body}"
+            kismi = primary and is_partial(full, vcfg)
             if primary:
                 text = ("🚨 <b>Kocaeli Valiliğinden yeni duyuru!</b>\n"
                         f"{html_escape(it['title'])}\n{html_escape(it['url'])}")
+                if kismi:
+                    text += ("\n⚠️ Sadece taşımalı eğitim ya da bazı ilçeler için görünüyor: "
+                             "il geneli tatil sayılmadı.")
             else:
                 text = (f"📡 <b>Komşu il: {html_escape(src['ad'])} Valiliği</b>\n"
                         f"{html_escape(it['title'])}\n{html_escape(it['url'])}\n"
@@ -220,9 +237,9 @@ def check_source(s: dict, src: dict, vcfg: dict, cfg: dict, budget: list[int]) -
                 continue
             log.info("[%s] bildirildi: %s %s", src["ad"], it["title"], hits)
             # oyun/etiket: sadece Kocaeli'nin "ara verildi" anlamlı duyuruları sonuç sayılır
-            if primary and find_keywords(f"{it['title']} {body}", vcfg["tatil_sinyali_ifadeleri"]):
-                game.on_holiday_signal(cfg, parse_day_count(f"{it['title']} {body}"),
-                                       now, it["title"])
+            # Sadece taşımalı/ilçe tatili il geneli tatil değildir (etiket kuralı).
+            if primary and not kismi and find_keywords(full, vcfg["tatil_sinyali_ifadeleri"]):
+                game.on_holiday_signal(cfg, parse_day_count(full), now, it["title"])
         s["seen"][canonical(it["url"])] = {"title": it["title"], "first_seen": stamp,
                                            "kaynak": src["ad"], "notified": bool(hits)}
 

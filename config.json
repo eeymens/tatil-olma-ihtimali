@@ -217,6 +217,22 @@
       "okullar tatil",
       "kar tatili"
     ],
+    "kismi_tatil_ifadeleri": [
+      "taşımalı",
+      "ilçesinde",
+      "ilçelerinde",
+      "ilçemizde",
+      "ilçesi genelinde"
+    ],
+    "il_geneli_ifadeleri": [
+      "ilimiz genelinde tüm",
+      "il genelinde tüm",
+      "resmi özel tüm",
+      "tüm eğitim kurumlarında",
+      "tüm okullarda",
+      "tüm örgün"
+    ],
+    "_kismi_aciklama": "Duyuruda kismi_tatil_ifadeleri (taşımalı, ilçe) geçiyor ama il_geneli_ifadeleri geçmiyorsa bildirim gider ama oyunda gün tatil SAYILMAZ. 8 Aralık 2026'da sadece taşımalı eğitime ara verildi, bot günü tatil saymıştı. 12 Ocak 2026 duyurusunda 'taşımalı' geçiyordu ama karar il geneline genişletilmişti, il_geneli_ifadeleri bunu yakalar.",
     "sadece_baslik_ifadeleri": [
       "tatil",
       "tatili",

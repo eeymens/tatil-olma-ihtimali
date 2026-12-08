@@ -483,5 +483,48 @@ class TestWatcherFlow(TempData):
             self.assertTrue(any("Kar Tatili Basın Duyurusu (yeni)" in t for t in self.texts()))
 
 
+class TestPartialHoliday(TempData):
+    V = CFG["valilik"]
+    ARALIK_8 = ("Kar Tatili Basın Duyurusu Yapılan son meteorolojik değerlendirmeler doğrultusunda "
+                "yüksek kesimlerde beklenen buzlanma ve don riski nedeniyle 8 Aralık 2026 Salı günü "
+                "il genelinde taşımalı eğitime 1 (bir) gün süreyle ara verilmiştir.")
+    OCAK_12 = ("Bir önceki açıklamamızda taşımalı eğitime 1 (bir) gün ara verilmişti ancak son "
+               "meteorolojik verilere göre kar yağışının etkisini artacağının değerlendirilmesi "
+               "üzerine, 12 Ocak 2026 Pazartesi günü, ilimiz genelinde resmi, özel tüm örgün ve "
+               "yaygın eğitim kurumlarında eğitime 1 (bir) gün ara verilmiştir.")
+    ARALIK_7 = ("07 Aralık 2026 Pazartesi günü, ilimiz genelinde resmi, özel tüm örgün ve yaygın "
+                "eğitim kurumlarında eğitim faaliyetlerine bir gün ara verilmiştir.")
+    KANDIRA = "Kandıra ilçesinde 2 Ocak 2026 Cuma günü eğitime 1 gün ara verilmiştir."
+
+    def test_is_partial(self):
+        self.assertTrue(watcher.is_partial(self.ARALIK_8, self.V))
+        self.assertTrue(watcher.is_partial(self.KANDIRA, self.V))
+        self.assertFalse(watcher.is_partial(self.OCAK_12, self.V))
+        self.assertFalse(watcher.is_partial(self.ARALIK_7, self.V))
+
+    def test_partial_does_not_mark_holiday(self):
+        cfg = dict(CFG, valilik=dict(CFG["valilik"], kaynaklar=[
+            {"ad": "Kocaeli", "birincil": True, "sayfalar": ["k"]}]), mgm=dict(CFG["mgm"], aktif=False))
+        pages = [{"url": "https://www.kocaeli.gov.tr/eski", "title": "Eski duyuru başlığı uzun",
+                  "sayfa": "liste"}]
+        body = {"v": self.ARALIK_8}
+        with mock.patch.object(watcher, "fetch_source", side_effect=lambda s, v: (list(pages), [])), \
+             mock.patch.object(watcher, "fetch_body", side_effect=lambda *a, **k: body["v"]), \
+             mock.patch.object(watcher, "load_config", return_value=cfg), \
+             mock.patch.object(game, "on_holiday_signal") as sig, \
+             mock.patch.object(sys, "argv", ["w"]):
+            watcher.main()  # ilk tur: sessiz kayıt
+            pages.append({"url": "https://www.kocaeli.gov.tr/kar-8", "title": "Kar Tatili Basın Duyurusu",
+                          "sayfa": "liste"})
+            watcher.main()
+            sig.assert_not_called()
+            self.assertTrue(any("il geneli tatil sayılmadı" in t for t in self.texts()))
+            body["v"] = self.OCAK_12
+            pages.append({"url": "https://www.kocaeli.gov.tr/kar-12", "title": "Kar Tatili Basın Duyurusu 2",
+                          "sayfa": "liste"})
+            watcher.main()
+            sig.assert_called_once()
+
+
 if __name__ == "__main__":
     unittest.main()
