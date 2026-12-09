@@ -51,7 +51,7 @@
   }
  },
  "mgm": {
-  "consecutive_failures": 1,
+  "consecutive_failures": 0,
   "failure_alert_sent": false
  },
  "mgm_seen": {
