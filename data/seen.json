@@ -509,6 +509,12 @@
    "kaynak": "Kocaeli",
    "title": "Kültür | Tarih Kocaeli Arkeloji Müzesi"
   },
+  "https://kocaeli.gov.tr/kocaeli-cumhuriyet-bassavcisi-eray-akkavaktan-vali-ilhami-aktasa-ziyaret": {
+   "first_seen": "2026-12-09T10:37:26+03:00",
+   "kaynak": "Kocaeli",
+   "notified": false,
+   "title": "09.12.2026 Kocaeli Cumhuriyet Başsavcısı Eray Akkavak’tan Vali İlhami Aktaş'a Ziyaret"
+  },
   "https://kocaeli.gov.tr/kocaeli-doga-koruma-ve-milli-parklar-yeni-sube-muduru-mehmet-yurtgan-vali-ilhami-aktasi-ziyaret-etti": {
    "first_seen": "2026-12-08T04:57:25+03:00",
    "kaynak": "Kocaeli",
@@ -734,6 +740,18 @@
    "first_seen": "2026-12-07T15:13:03+03:00",
    "kaynak": "Sakarya",
    "title": "04.12.2026 Valimiz Sayın Ekrem Canalp Görevine Başladı"
+  },
+  "https://sakarya.gov.tr/valimiz-sayin-ekrem-canalpin-10-aralik-dunya-insan-haklari-gunu-kutlama-mesaji-2026": {
+   "first_seen": "2026-12-09T10:37:46+03:00",
+   "kaynak": "Sakarya",
+   "notified": false,
+   "title": "Valimiz Sayın Ekrem Canalp’in “10 Aralık Dünya İnsan Hakları Günü” Kutlama Mesajı"
+  },
+  "https://sakarya.gov.tr/valimiz-sayin-ekrem-canalpin-regaip-kandili-tebrik-mesaji-2026": {
+   "first_seen": "2026-12-09T10:37:46+03:00",
+   "kaynak": "Sakarya",
+   "notified": false,
+   "title": "Valimiz Sayın Ekrem Canalp’in Regaip Kandili Tebrik Mesajı"
   },
   "https://sakarya.gov.tr/valimiz-sayin-rahmi-dogan-torenle-ugurlandi": {
    "first_seen": "2026-12-07T15:13:03+03:00",
