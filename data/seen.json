@@ -51,7 +51,7 @@
   }
  },
  "mgm": {
-  "consecutive_failures": 0,
+  "consecutive_failures": 1,
   "failure_alert_sent": false
  },
  "mgm_seen": {
@@ -531,6 +531,12 @@
    "kaynak": "Kocaeli",
    "notified": false,
    "title": "09.12.2026 Kocaeli Muşlular Derneğinden, Vali Aktaş'a Ziyaret"
+  },
+  "https://kocaeli.gov.tr/kocaeli-universiteesi-formula-student-takimindan-vali-aktasa-ziyaret": {
+   "first_seen": "2026-12-09T13:37:35+03:00",
+   "kaynak": "Kocaeli",
+   "notified": false,
+   "title": "09.12.2026 Kocaeli Üniversitesi Formula Student Takımından Vali Aktaş'a Ziyaret"
   },
   "https://kocaeli.gov.tr/kocaeli-universitesi-hastanesi-cocuk-onkoloji-servisi-bunyesinde-kurulan-cocuk-giyim-oyuncak-ve-hijyen-destek-odasi-duzenlenen-torenle-acildi": {
    "first_seen": "2026-12-08T14:22:37+03:00",
