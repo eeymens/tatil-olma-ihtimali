@@ -584,6 +584,12 @@
    "kaynak": "Kocaeli",
    "title": "Trafik Tedbiri Basın Duyurusu !"
   },
+  "https://kocaeli.gov.tr/turk-egitim-vakfi-kocaeli-heyeti-vali-ilhami-aktasi-ziyaret-etti": {
+   "first_seen": "2026-12-09T12:37:24+03:00",
+   "kaynak": "Kocaeli",
+   "notified": false,
+   "title": "09.12.2026 Türk Eğitim Vakfı Kocaeli Heyeti Vali İlhami Aktaş'ı Ziyaret Etti"
+  },
   "https://kocaeli.gov.tr/turkiye-muhtarlar-konfederasyonu-genel-baskani-kadir-delibaltadan-vali-ilhami-aktasa-ziyaret": {
    "first_seen": "2026-12-07T00:26:04+03:00",
    "kaynak": "Kocaeli",
@@ -946,6 +952,12 @@
    "first_seen": "2026-12-07T15:13:08+03:00",
    "kaynak": "Yalova",
    "title": "Valimiz Dr. Ahmet Hamdi Usta’dan Yerel Basın Temsilcilerine Ziyaret"
+  },
+  "https://yalova.gov.tr/valimiz-sayin-dr-ahmet-hamdi-ustadan-yalova-konusuyor-gazetesine-ziyaret": {
+   "first_seen": "2026-12-09T12:37:47+03:00",
+   "kaynak": "Yalova",
+   "notified": false,
+   "title": "Valimiz Dr. Ahmet Hamdi Usta’dan “Yalova Konuşuyor” Gazetesine Ziyaret"
   },
   "https://yalova.gov.tr/yalovada-ciftcilere-fide-ve-organik-gubre-destegi-saglandi": {
    "first_seen": "2026-12-07T15:13:08+03:00",
