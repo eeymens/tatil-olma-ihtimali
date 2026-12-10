@@ -58,6 +58,12 @@
   "2026-12-07|1|buzlanma,kar,yağış": "2026-12-07T00:26:17+03:00"
  },
  "seen": {
+  "https://bursa.gov.tr/10-aralik-dunya-insan-haklari-gunu-kapsaminda-vali-ayyildiza-ziyaret": {
+   "first_seen": "2026-12-10T17:08:11+03:00",
+   "kaynak": "Bursa",
+   "notified": false,
+   "title": "10.12.2026 10 Aralık Dünya İnsan Hakları Günü Kapsamında Vali Ayyıldız'a Ziyaret"
+  },
   "https://bursa.gov.tr/10-kasim-ataturku-anma-programi-2026": {
    "first_seen": "2026-12-07T00:26:17+03:00",
    "kaynak": "Bursa",
@@ -590,6 +596,12 @@
    "kaynak": "Kocaeli",
    "notified": false,
    "title": "10 Ara Kocaeli Valiliği Jandarma (Kontrol ve Denetim) Basın Duyurusu"
+  },
+  "https://kocaeli.gov.tr/kocaeli-valiligi-jandarma-uyusturucu-ile-mucadele---izmit-basin-duyurusu101226": {
+   "first_seen": "2026-12-10T17:07:33+03:00",
+   "kaynak": "Kocaeli",
+   "notified": false,
+   "title": "10 Ara Kocaeli Valiliği Jandarma (Uyuşturucu İle Mücadele - İzmit) Basın Duyurusu"
   },
   "https://kocaeli.gov.tr/kocaelide-kuvvetli-kar-yagisi-bekleniyor": {
    "first_seen": "2026-12-07T15:12:25+03:00",
