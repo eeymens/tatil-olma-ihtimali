@@ -473,6 +473,12 @@
    "kaynak": "Kocaeli",
    "title": "Denizlerimizde (Batı Karadeniz ve Marmara’da) Fırtına Bekleniyor!"
   },
+  "https://kocaeli.gov.tr/denizlerimizde-marmara-firtina-bekleniyor-11122026": {
+   "first_seen": "2026-12-11T16:37:28+03:00",
+   "kaynak": "Kocaeli",
+   "notified": false,
+   "title": "11 Ara Denizlerimizde (Marmara) Fırtına Bekleniyor! 11.12.2026"
+  },
   "https://kocaeli.gov.tr/diyanet-isleri-baskan-yardimcisi-huseyin-hazirlar-vali-ilhami-aktasi-ziyaret-etti": {
    "first_seen": "2026-12-09T17:07:41+03:00",
    "kaynak": "Kocaeli",
@@ -626,6 +632,12 @@
    "first_seen": "2026-12-07T15:12:25+03:00",
    "kaynak": "Kocaeli",
    "title": "Kocaeli'de Kuvvetli Kar Yağışı Bekleniyor!"
+  },
+  "https://kocaeli.gov.tr/kocaelide-kuvvetli-yagislara-dikkat-11122026": {
+   "first_seen": "2026-12-11T16:37:28+03:00",
+   "kaynak": "Kocaeli",
+   "notified": false,
+   "title": "11 Ara Kocaeli’de Kuvvetli Yağışlara Dikkat! (11.12.2026)"
   },
   "https://kocaeli.gov.tr/kocaelide-yerel-kuvvetli-yagisslara-dikkat": {
    "first_seen": "2026-12-07T15:12:25+03:00",
