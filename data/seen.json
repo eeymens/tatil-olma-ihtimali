@@ -649,6 +649,12 @@
    "kaynak": "Kocaeli",
    "title": "Kültür | Turizm Kocaeliyi Keşfet..."
   },
+  "https://kocaeli.gov.tr/korfez-haci-muharrem-camii-temel-atma-toreni-gerceklestirildi": {
+   "first_seen": "2026-12-11T16:52:33+03:00",
+   "kaynak": "Kocaeli",
+   "notified": false,
+   "title": "11.12.2026 Körfez Hacı Muharrem Camii Temel Atma Töreni Gerçekleştirildi"
+  },
   "https://kocaeli.gov.tr/kuvvetli-kar-yagisi-ve-olumsuz-hava-kosullarina-karsi-dikkatli-ve-tedbirli-olalim": {
    "first_seen": "2026-12-07T15:12:25+03:00",
    "kaynak": "Kocaeli",
@@ -1079,6 +1085,12 @@
    "first_seen": "2026-12-07T15:13:08+03:00",
    "kaynak": "Yalova",
    "title": "Toplantı ve Gösteri Yürüyüşleri Güzergahı"
+  },
+  "https://yalova.gov.tr/mesai-arkadasimiz-saadet-gulsur-dagin-annesi-sefika-akyol-vefat-etti": {
+   "first_seen": "2026-12-11T16:53:00+03:00",
+   "kaynak": "Yalova",
+   "notified": false,
+   "title": "11 Ara Mesai Arkadaşımız Saadet GÜLSÜR DAĞ'ın Annesi, Şefika AKYOL Vefat Etti"
   },
   "https://yalova.gov.tr/mesleki-ve-teknik-egitimde-turkiye-yuzyili-maarif-modeli-yonetici-egitici-egitimi-kursu-yalovada-basladi": {
    "first_seen": "2026-12-07T15:13:08+03:00",
