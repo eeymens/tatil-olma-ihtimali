@@ -30,13 +30,22 @@ import history
 from common import admin_id, load_config, log, send_message, send_telegram, tarih_str
 
 ARCHIVE_URL = "https://historical-forecast-api.open-meteo.com/v1/forecast"
+# Geçmiş tahmin arşivi 2021-2022'den başlıyor (GFS 2021-03-23). Daha eski günler için
+# ERA5 reanalizi (gerçekleşen hava, 0.25°) kullanılır. Reanaliz "o akşamki tahmin" değil
+# "gerçekte ne oldu" olduğundan bu günler modele biraz fazla isabetli girdi verir.
+ERA5_URL = "https://archive-api.open-meteo.com/v1/archive"
+ERA5_ONCESI = date(2021, 6, 1)
+
+
+def archive_url(d: date) -> str:
+    return ERA5_URL if d < ERA5_ONCESI else ARCHIVE_URL
 
 
 def fetch_day(cfg: dict, d: date) -> dict:
     t = cfg["tahmin"]
     for deneme in range(3):  # arşiv API'si arada zaman aşımına düşüyor
         try:
-            data = forecast.fetch_weather(cfg, url=ARCHIVE_URL,
+            data = forecast.fetch_weather(cfg, url=archive_url(d),
                                           start_date=d.isoformat(), end_date=d.isoformat())
             break
         except Exception:  # noqa: BLE001
@@ -88,7 +97,8 @@ def load_label_file(path: str) -> list[dict]:
 
 def _line(d: date, etiket: int, r: dict) -> str:
     w = r["w"]
-    return (f"• {tarih_str(d)} → {'tatil' if etiket else 'okul var'} · "
+    era5 = " [ERA5]" if d < ERA5_ONCESI else ""
+    return (f"• {tarih_str(d)}{era5} → {'tatil' if etiket else 'okul var'} · "
             f"kar {w['snow_cm']:.1f} cm ({w['kar_nokta']}), gece min "
             f"{w['night_tmin']:.0f}°, kural skoru %{r['pct']}")
 

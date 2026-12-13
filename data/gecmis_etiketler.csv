@@ -42,3 +42,41 @@ tarih,etiket,uyari,kis,tur,not,kaynak
 2024-10-16,0,,,normal_aday,"Varsayım: sıradan Ekim okul günü (Ekim'in sezona girmesiyle taban oran için)",
 2025-10-08,0,,,normal_aday,"Varsayım: sıradan Ekim okul günü",
 2025-10-22,0,,,normal_aday,"Varsayım: sıradan Ekim okul günü",
+2015-01-06,1,,,tatil,"İl geneli: yoğun kar + düşük sıcaklık (6 Ocak Salı)",http://www.haber7.com/guncel/haber/1266930-kar-tatili-olan-universiteler-8-ocak-2015
+2015-01-07,1,,,tatil,"İl geneli: kar 7 Ocak'ta da yoğun devam, max 0°C",https://sabah.com.tr/egitim/2015/01/08/yarin-okullar-tatil-mi
+2015-01-08,1,,,tatil,"İl geneli (kaynak zayıf: blog, valilik açıklamasına atıf; 6-7 ve 9 Ocak kesin)",http://www.eczacilar.net/8-ocak-2015-persembe-kocaelide-okullar-tatil-mi
+2015-01-09,1,,,tatil,"İl geneli: buzlanma + kuvvetli don",https://kocaeliokuyor.com/surmanset/bu-illerde-okullar-tatil/
+2015-02-11,0,,,zor_negatif,"Sadece taşımalı eğitim tatil, il geneli değil",https://www.sabah.com.tr/egitim/kocaelide-okullar-tatil-mi-2931628
+2015-02-19,1,,,tatil,"İl geneli: kar gece ve yarın artacak",https://www.internethaber.com/kocaelide-okullar-tatil-mi-19-subat-karari-766486h.htm
+2015-02-20,1,,,tatil,"İl geneli: olumsuz hava devam (20 Şubat Cuma)",https://www.ensonhaber.com/istanbulda-okullar-tatil-degil-2015-02-19.html
+2015-12-31,1,,,tatil,"İl geneli: akşam artan yoğun kar (Vali Güzeloğlu)",https://www.haberturk.com/gundem/haber/1174229-kar-yagisi-nedeniyle-hangi-illerde-okullar-tatil-edildi
+2016-01-18,1,,,tatil,"İl geneli: yoğun kar uyarısı (Vali Güzeloğlu)",https://www.hurriyet.com.tr/egitim/kocaelide-okullarda-kar-tatili-ilan-edildi-40041695
+2016-01-19,0,,,zor_negatif,"İl geneli eğitime devam; sadece taşımalı + rehabilitasyon tatil",http://www.hurriyet.com.tr/kocaeli-yarin-19-ocak-sali-okullar-tatil-mi-40042213
+2016-12-30,1,,,tatil,"İl geneli: yoğun kar + düşük sıcaklık",https://www.marasgundem.com.tr/egitim/bu-illerde-okullar-tatil-edildi-1401659h
+2017-01-09,1,,,tatil,"İl geneli: aşırı buzlanma (Vali Güzeloğlu)",https://www.hurriyet.com.tr/gundem/kocaelide-okullar-yarin-tatil-mi-40330249
+2017-01-10,1,,,tatil,"İl geneli: olumsuz hava + buzlanma devam",https://www.sozcu.com.tr/son-dakika-haberi-istanbulda-okullara-kar-tatili-yarin-10-ocak-sali-okullar-tatil-edildi-wp1612602
+2017-01-11,0,,,zor_negatif,"İki günlük aradan sonra eğitime devam (kaynakta tarih '10.01 Çarşamba' diye karışık yazılmış)",https://www.ozgurkocaeli.com.tr/haber/4481565/vali-acikladi-kocaelide-okullar-tatil-mi
+2019-01-07,0,,,zor_negatif,"Kar yağarken Vali: tatil kararı yok",https://www.takvim.com.tr/guncel/2019/01/07/kocaelide-bugun-okullar-tatil-mi-vali-aksoydan-kar-tatili-aciklamasi-7-ocak-pazartesi
+2019-01-08,0,,,zor_negatif,"Sadece Kandıra (kaymakamlık) tatil, il geneli değil",https://www.star.com.tr/yasam/kar-tatili-kocaeli-okullar-yarin-tatil-mi-son-dakika-meb-valilik-duyurulari-kocaeli-8-ocak-haber-1424259/
+2019-01-09,0,,,zor_negatif,"Don uyarısı: sadece taşımalı eğitim tatil",https://www.kocaelikoz.com/haber/5826886/kocaeli-valiliginden-kar-tatili-aciklamasi-geldi
+2019-01-16,1,,,tatil,"İl geneli: yoğun kar + don",https://karamursel.gov.tr/tc-kocaeli-valiligi-il-genelinde-okullar---kar-tatili-2019
+2022-01-19,0,,,zor_negatif,"Kar yağışlı gün, tatil kararı yok",https://www.haberturk.com/kocaeli-de-yarin-okullar-tatil-mi-19-ocak-2022-3317494
+2022-01-20,0,,,zor_negatif,"Tatil kararı yok",https://www.haberturk.com/kocaeli-okullar-tatil-oldu-mu-20-ocak-2022-yarin-kocaeli-okullar-tatil-mi-kar-tatili-ilan-edildi-mi-3318669
+2024-01-10,0,,,zor_negatif,"Tekirdağ'da tatil varken Kocaeli'de karar yok",https://www.hurriyet.com.tr/bilgi/galeri/kocaelide-okullar-tatil-mi-yarin-10-ocak-carsamba-kocaelide-kar-tatili-olacak-mi-hangi-ilcelerde-okullar-tatil-gozler-valilik-aciklamasinda-42388212
+2014-11-26,0,,,normal_aday,"Varsayım: sıradan okul günü",
+2014-12-10,0,,,normal_aday,"Varsayım: sıradan okul günü",
+2015-03-11,0,,,normal_aday,"Varsayım: sıradan okul günü",
+2015-11-25,0,,,normal_aday,"Varsayım: sıradan okul günü",
+2015-12-09,0,,,normal_aday,"Varsayım: sıradan okul günü",
+2016-03-09,0,,,normal_aday,"Varsayım: sıradan okul günü",
+2016-11-23,0,,,normal_aday,"Varsayım: sıradan okul günü",
+2016-12-07,0,,,normal_aday,"Varsayım: sıradan okul günü",
+2017-03-08,0,,,normal_aday,"Varsayım: sıradan okul günü",
+2017-11-22,0,,,normal_aday,"Varsayım: sıradan okul günü",
+2017-12-13,0,,,normal_aday,"Varsayım: sıradan okul günü",
+2018-03-07,0,,,normal_aday,"Varsayım: sıradan okul günü",
+2018-11-21,0,,,normal_aday,"Varsayım: sıradan okul günü",
+2018-12-12,0,,,normal_aday,"Varsayım: sıradan okul günü",
+2019-03-13,0,,,normal_aday,"Varsayım: sıradan okul günü",
+2019-11-27,0,,,normal_aday,"Varsayım: sıradan okul günü (18-22 Kasım 2019 ara tatilinden sonra)",
+2019-12-11,0,,,normal_aday,"Varsayım: sıradan okul günü",
