@@ -530,6 +530,12 @@
    "notified": false,
    "title": "08 Ara Batı Karadeniz’de Fırtına Bekleniyor !"
   },
+  "https://kocaeli.gov.tr/cukurkuyu-belediye-baskani-ahmet-halisdemir-vali-ilhami-aktasi-ziyaret-etti": {
+   "first_seen": "2026-12-14T16:52:28+03:00",
+   "kaynak": "Kocaeli",
+   "notified": false,
+   "title": "14.12.2026 Çukurkuyu Belediye Başkanı Ahmet Halisdemir, Vali İlhami Aktaş’ı Ziyaret Etti"
+  },
   "https://kocaeli.gov.tr/denizlerimizde-bati-karadeniz-ve-marmarada-firtina-bekleniyor05122026": {
    "first_seen": "2026-12-07T15:12:25+03:00",
    "kaynak": "Kocaeli",
@@ -841,6 +847,12 @@
    "kaynak": "Kocaeli",
    "notified": false,
    "title": "08.12.2026 Vali İlhami Aktaş, İl Jandarma Komutanlığında İncelemelerde Bulundu"
+  },
+  "https://kocaeli.gov.tr/vali-ilhami-aktas-iv-donem-aday-din-gorevlileri-mezuniyet-programina-katildi": {
+   "first_seen": "2026-12-14T16:52:28+03:00",
+   "kaynak": "Kocaeli",
+   "notified": false,
+   "title": "14.12.2026 Vali İlhami Aktaş, IV. Dönem Aday Din Görevlileri Mezuniyet Programına Katıldı"
   },
   "https://kocaeli.gov.tr/vali-ilhami-aktas-izmit-orman-isletme-mudurlugunu-ziyaret-etti": {
    "first_seen": "2026-12-14T11:22:34+03:00",
