@@ -196,6 +196,12 @@
    "kaynak": "Bursa",
    "title": "Meteorolojik Uyarı (2026-49)"
   },
+  "https://bursa.gov.tr/mudanya-bursa-kara-yolunda-meydana-gelen-trafik-kazasina-iliskin-basin-duyurusu": {
+   "first_seen": "2026-12-14T14:23:13+03:00",
+   "kaynak": "Bursa",
+   "notified": false,
+   "title": "14 Ara Mudanya-Bursa Kara Yolunda Meydana Gelen Trafik Kazasına İlişkin Basın Duyurusu"
+  },
   "https://bursa.gov.tr/ulastirma-ve-altyapi-bakani-uraloglundan-bursaya-ziyaret": {
    "first_seen": "2026-12-07T15:13:13+03:00",
    "kaynak": "Bursa",
@@ -1274,6 +1280,12 @@
    "kaynak": "Yalova",
    "notified": false,
    "title": "Valimiz Dr. Ahmet Hamdi Usta, Bağımlılıkla Mücadele Temalı “Umutlar Ölmesin” Oyununun Prömiyerine Katıldı"
+  },
+  "https://yalova.gov.tr/valimiz-dr-ahmet-hamdi-usta-baskanliginda-bagimlilikla-mucadele-toplantisi-gerceklestirildi": {
+   "first_seen": "2026-12-14T14:23:05+03:00",
+   "kaynak": "Yalova",
+   "notified": false,
+   "title": "Valimiz Dr. Ahmet Hamdi Usta Başkanlığında Bağımlılıkla Mücadele Toplantısı Gerçekleştirildi"
   },
   "https://yalova.gov.tr/valimiz-dr-ahmet-hamdi-usta-dunya-sampiyonu-milli-sporcumuz-buse-tosun-cavusoglu-ve-serkan-cavusoglunu-kabul-etti": {
    "first_seen": "2026-12-10T10:38:06+03:00",
