@@ -139,6 +139,12 @@
    "notified": false,
    "title": "12.12.2026 İnegöl’de Hafızlık İcazet Merasimi Gerçekleştirildi"
   },
+  "https://bursa.gov.tr/inegolde-meydana-gelen-trafik-kazasina-iliskin-basin-aciklamasi": {
+   "first_seen": "2026-12-14T11:37:56+03:00",
+   "kaynak": "Bursa",
+   "notified": false,
+   "title": "14 Ara İnegöl'de Meydana Gelen Trafik Kazasına İlişkin Basın Duyurusu"
+  },
   "https://bursa.gov.tr/iznik-cinisi": {
    "first_seen": "2026-12-07T15:13:13+03:00",
    "kaynak": "Bursa",
@@ -318,6 +324,12 @@
    "first_seen": "2026-12-08T04:57:38+03:00",
    "kaynak": "İstanbul",
    "title": "07 Ara Basın Açıklaması (2026-87)"
+  },
+  "https://istanbul.gov.tr/basin-aciklamasi-2026-88": {
+   "first_seen": "2026-12-14T11:37:32+03:00",
+   "kaynak": "İstanbul",
+   "notified": false,
+   "title": "Basın Açıklaması (2026-88)"
   },
   "https://istanbul.gov.tr/bir-bakista-istanbul": {
    "first_seen": "2026-12-08T04:57:38+03:00",
@@ -844,6 +856,12 @@
    "first_seen": "2026-12-07T00:26:04+03:00",
    "kaynak": "Kocaeli",
    "title": "04.12.2026 Vali İlhami Aktaş’tan İzmit Mimar Sinan Anadolu Lisesi’ne Ziyaret"
+  },
+  "https://kocaeli.gov.tr/vali-ilhami-aktastan-kocaeli-asayis-ve-guvenlik-hizmetlerini-gelistirme-ve-destekleme-dernegine-ziyaret": {
+   "first_seen": "2026-12-14T11:37:26+03:00",
+   "kaynak": "Kocaeli",
+   "notified": false,
+   "title": "14.12.2026 Vali İlhami Aktaş’tan Kocaeli Asayiş ve Güvenlik Hizmetlerini Geliştirme ve Destekleme Derneğine Ziyaret"
   },
   "https://kocaeli.gov.tr/vali-ilhami-aktastan-sakarya-cumhuriyet-bassavcisi-hasan-ugurluya-ziyaret": {
    "first_seen": "2026-12-11T16:22:34+03:00",
