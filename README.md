@@ -241,7 +241,7 @@ MGM'nin MeteoUYARI haritasını besleyen servis (`servis.mgm.gov.tr`) **resmi ol
 
 ```bash
 pip install -r requirements.txt
-python -m unittest discover tests        # ağ gerektirmez
+python -m unittest discover tests        # ağ gerektirmez; GitHub'da "Testler" workflow'u da çalıştırır
 
 export TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=...
 python forecast.py --test
