@@ -5,6 +5,7 @@
    "failure_alert_sent": false,
    "hazir_sayfalar": [
     "https://www.bursa.gov.tr/",
+    "https://www.bursa.gov.tr/basin-aciklamalari",
     "https://www.bursa.gov.tr/duyurular"
    ],
    "initialized": true
