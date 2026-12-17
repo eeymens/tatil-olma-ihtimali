@@ -136,6 +136,44 @@ class TestForecastV2(unittest.TestCase):
         self.assertEqual((w["snow_cm"], w["kar_nokta"], w["izmit_snow_cm"]), (7, "Kandıra", 0))
         self.assertEqual(w["night_tmin"], -3)
 
+    def test_coldest_district_is_named(self):
+        # Aralık 2026: mesaj "gece -1°" diyordu ama bu en soğuk ilçenin değeriydi, İzmit değil
+        izmit = forecast.extract_day(fake_weather(night_temp=2.4, tmin=2.4), "2026-12-07", 0, 8)
+        kandira = forecast.extract_day(fake_weather(night_temp=-0.6, tmin=-0.6), "2026-12-07", 0, 8)
+        w = forecast.worst_case([izmit, kandira], ["İzmit", "Kandıra"])
+        self.assertEqual((w["soguk_nokta"], w["night_tmin"], w["izmit_night_tmin"]),
+                         ("Kandıra", -0.6, 2.4))
+        self.assertEqual(w["nokta_gece_min"], {"İzmit": 2.4, "Kandıra": -0.6})
+        w.update({"uyari_seviye": 0, "uyari_kis": False, "uyari_hadise": ""})
+        pct, contrib = forecast.score(w, CFG)
+        res = {"date": datetime(2026, 12, 7).date(), "w": w, "pct": pct, "contrib": contrib,
+               "model": None, "school_day": True}
+        with mock.patch.object(forecast.komsu, "current_pct", return_value=None):
+            msg = forecast.build_message(res, CFG, test=False)
+        self.assertIn("min -0.6° (Kandıra; İzmit 2.4°)", msg)
+        self.assertIn("-0.6° (Kandıra; İzmit 2.4°) / 10°", msg)
+        # tek sebep hafif don ve ihtimal düşükse tatil sebebi gibi yazılmasın
+        r = forecast.reason(w, pct, contrib)
+        self.assertIn("Normal bir okul günü", r)
+        self.assertIn("Kandıra", r)
+        self.assertNotIn("düşüyor", r)
+
+    def test_izmit_coldest_no_suffix(self):
+        a = forecast.extract_day(fake_weather(night_temp=-0.04), "2026-12-07", 0, 8)
+        b = forecast.extract_day(fake_weather(night_temp=3), "2026-12-07", 0, 8)
+        w = forecast.worst_case([a, b], ["İzmit", "Kandıra"])
+        self.assertEqual(forecast._yer(w, "soguk_nokta", "izmit_night_tmin"), "")
+        self.assertEqual(forecast.deg(w["night_tmin"]), "0.0")  # "-0.0" değil
+
+    def test_don_still_named_when_it_matters(self):
+        w = forecast.extract_day(fake_weather(night_temp=-4, tmin=-4, tmax=3, precip=4,
+                                              night_precip=3), "2026-12-07", 0, 8)
+        w = forecast.worst_case([w], ["İzmit"])
+        w["uyari_seviye"], w["uyari_kis"] = 0, False
+        pct, contrib = forecast.score(w, CFG)
+        self.assertGreaterEqual(pct, 10)
+        self.assertNotIn("Normal bir okul günü", forecast.reason(w, pct, contrib))
+
     def test_winter_warning_floor(self):
         # 7 Aralık 2026 senaryosu: İzmit'te kar yok gibi ama MGM sarı kar uyarısı var
         w = forecast.extract_day(fake_weather(precip=7, tmin=2, tmax=4, night_temp=3),

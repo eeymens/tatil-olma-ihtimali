@@ -53,7 +53,30 @@ def worst_case(per_point: list[dict], names: list[str]) -> dict:
     i = max(range(len(per_point)), key=lambda j: per_point[j]["snow_cm"])
     agg["kar_nokta"] = names[i]
     agg["izmit_snow_cm"] = per_point[0]["snow_cm"]
+    # Sıcaklıklar da en soğuk ilçeden geliyor; mesajda hangi ilçe olduğu ve İzmit'in
+    # kendi değeri görünsün. Yoksa "gece -1°" İzmit'in tahmini sanılıyor (Aralık 2026).
+    j = min(range(len(per_point)), key=lambda k: per_point[k]["night_tmin"])
+    agg["soguk_nokta"] = names[j]
+    agg["izmit_night_tmin"] = per_point[0]["night_tmin"]
+    j = min(range(len(per_point)), key=lambda k: per_point[k]["tmin"])
+    agg["tmin_nokta"] = names[j]
+    agg["izmit_tmin"] = per_point[0]["tmin"]
+    agg["nokta_gece_min"] = {n: w["night_tmin"] for n, w in zip(names, per_point)}
     return agg
+
+
+def deg(x: float) -> str:
+    """Sıcaklık metni, bir ondalık: -0.6 "-1" diye yuvarlanmasın, "-0.0" da çıkmasın."""
+    t = f"{x:.1f}"
+    return "0.0" if t == "-0.0" else t
+
+
+def _yer(w: dict, nokta_key: str, izmit_key: str) -> str:
+    """'(Kandıra; İzmit 2.4°)' gibi ek; en soğuk yer İzmit'se ya da bilgi yoksa boş."""
+    n = w.get(nokta_key)
+    if not n or n == "İzmit" or w.get(izmit_key) is None:
+        return ""
+    return f" ({n}; İzmit {deg(w[izmit_key])}°)"
 
 
 def _num(x, default=0.0) -> float:
@@ -141,12 +164,19 @@ def reason(w: dict, pct: int, contrib: dict) -> str:
     top = [k for k, v in sorted(contrib.items(), key=lambda kv: -kv[1]) if v > 0.01][:2]
     if not top:
         return "Kar, don, buzlanma ya da fırtına riski görünmüyor; normal bir okul günü bekleniyor."
+    if top == ["don"] and pct < 10:
+        # Don rampası +2°C'de başlıyor, Aralık'ta hemen her gece birazcık puan veriyor.
+        # Tek sebep buysa "gece -1°C'ye düşüyor" diye tatil sebebi gibi yazma.
+        yer = w.get("soguk_nokta") or "en soğuk ilçe"
+        return (f"Kar ya da yağış yok; sadece gece {yer} civarında hafif soğuk "
+                f"({deg(w['night_tmin'])}°C). Normal bir okul günü bekleniyor.")
     parca = {
         "soguk_yagis": (f"gündüz en sıcak ilçe bile {w['tmax']:.0f}°C'de kalıyor ve "
                         f"{w['precip_mm']:.0f} mm yağış var"),
         "kar": f"{w['snow_cm']:.1f} cm kar bekleniyor",
         "buzlanma": f"gece sıfırın altında {w['night_icy_mm']:.1f} mm yağış buzlanma riski yaratıyor",
-        "don": f"gece sıcaklık {w['night_tmin']:.0f}°C'ye düşüyor",
+        "don": (f"gece sıcaklık {w.get('soguk_nokta') or 'en soğuk ilçede'} civarında "
+                f"{deg(w['night_tmin'])}°C'ye düşüyor"),
         "ruzgar": f"rüzgar hamleleri {w['night_gust_max']:.0f} km/s'e çıkıyor",
         "yagis": f"toplam {w['precip_mm']:.0f} mm yoğun yağış var",
         "uyari": f"MGM {mgm.LEVEL_NAMES.get(w.get('uyari_seviye'), '').split(' ')[-1].lower()} uyarı verdi",
@@ -171,6 +201,7 @@ def compute(cfg: dict) -> dict:
     per = [extract_day(d, tomorrow.isoformat(), t["gece_baslangic_saat"], t["gece_bitis_saat"],
                        t["esikler"]["buzlanma_sicaklik_c"]) for d in fetch_weather(cfg)]
     w = worst_case(per, [p["ad"] for p in points(cfg)])
+    log.info("Gece 00-08 en düşük, ilçe bazında: %s", w["nokta_gece_min"])
     ms = mgm.tomorrow_summary(cfg, "bugun" if tomorrow == now_tr().date() else "yarin")
     w["uyari_seviye"] = None if ms is None else ms["level"]
     w["uyari_kis"] = None if ms is None else bool(ms["winter"])
@@ -218,9 +249,9 @@ def build_message(res: dict, cfg: dict, test: bool) -> str:
         (f"Kar: {w['snow_cm']:.1f} cm" + (f" (en çok {w['kar_nokta']}; İzmit {w['izmit_snow_cm']:.1f})"
           if w.get("kar_nokta") and w["snow_cm"] > 0 and w["kar_nokta"] != "İzmit" else "")
          + f" · Yağış: {w['precip_mm']:.1f} mm"),
-        f"Sıcaklık: {w['tmin']:.0f}° / {w['tmax']:.0f}°",
-        f"Gece 00–08: min {w['night_tmin']:.0f}°, rüzgar {w['night_wind_max']:.0f} km/s "
-        f"(hamle {w['night_gust_max']:.0f})",
+        f"Sıcaklık: {deg(w['tmin'])}°{_yer(w, 'tmin_nokta', 'izmit_tmin')} / {w['tmax']:.0f}°",
+        f"Gece 00–08: min {deg(w['night_tmin'])}°{_yer(w, 'soguk_nokta', 'izmit_night_tmin')}, "
+        f"rüzgar {w['night_wind_max']:.0f} km/s (hamle {w['night_gust_max']:.0f})",
     ]
     if w["uyari_seviye"]:
         lines.append(f"MGM: {mgm.LEVEL_NAMES[w['uyari_seviye']]} uyarı ({w['uyari_hadise']})")
