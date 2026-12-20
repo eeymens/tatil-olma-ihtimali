@@ -653,5 +653,43 @@ class TestKomsu(TempData):
         self.assertTrue(any("İstanbul tatil etti" in t for t in self.texts()))
 
 
+class HttpTekrarTest(unittest.TestCase):
+    """Open-Meteo 429 verince hemen pes etmemeli (20 Aralık 2026 hatası)."""
+
+    @staticmethod
+    def _yanit(kod, retry_after=None):
+        import requests
+        r = requests.Response()
+        r.status_code = kod
+        r.url = "https://ornek.test/"
+        r._content = b'{"error": true, "reason": "limit"}' if kod != 200 else b"{}"
+        if retry_after is not None:
+            r.headers["Retry-After"] = str(retry_after)
+        return r
+
+    def test_429_sonra_basari(self):
+        seq = [self._yanit(429), self._yanit(429, 7), self._yanit(200)]
+        with mock.patch.object(common.requests, "get", side_effect=seq) as g, \
+                mock.patch.object(common.time, "sleep") as uyku:
+            r = common.http_get("https://ornek.test/", retries=4, backoff=10, max_wait=60)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(g.call_count, 3)
+        # ilki katlanarak (10 sn), ikincisi sunucunun Retry-After'ı (7 sn)
+        self.assertEqual([c.args[0] for c in uyku.call_args_list], [10, 7])
+
+    def test_bekleme_ust_sinir(self):
+        self.assertEqual(common._bekleme(self._yanit(429), 5, 10, 60), 60)
+        self.assertEqual(common._bekleme(self._yanit(503, 999), 0, 10, 60), 60)
+        self.assertEqual(common._bekleme(self._yanit(404), 1, 10, 60), 4)
+
+    def test_hep_429_ise_hata_firlatir(self):
+        import requests
+        with mock.patch.object(common.requests, "get",
+                               side_effect=[self._yanit(429)] * 3), \
+                mock.patch.object(common.time, "sleep"):
+            with self.assertRaises(requests.HTTPError):
+                common.http_get("https://ornek.test/", retries=2)
+
+
 if __name__ == "__main__":
     unittest.main()

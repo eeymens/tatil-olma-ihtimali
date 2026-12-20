@@ -38,7 +38,8 @@ def fetch_weather(cfg: dict, url: str = OPEN_METEO_URL, **extra) -> list[dict]:
         "daily": DAILY, "hourly": HOURLY, "wind_speed_unit": "kmh",
         **({"forecast_days": 3} if not extra else extra),
     }
-    data = http_get(url, params=params, timeout=30).json()
+    # 429 gelirse ~10+20+40+60 sn daha dener (iş zaman aşımı 6 dk, sığıyor).
+    data = http_get(url, params=params, timeout=30, retries=4, backoff=10, max_wait=60).json()
     return data if isinstance(data, list) else [data]
 
 

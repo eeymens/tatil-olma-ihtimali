@@ -163,19 +163,43 @@ def ca_bundle(extra: list[str] | None) -> str | bool:
     return _BUNDLES[key]
 
 
-def http_get(url: str, timeout: float = 20, retries: int = 2, headers=None, **kw):
+_TEKRAR_KODLARI = {429, 500, 502, 503, 504}
+
+
+def _bekleme(resp, attempt: int, base: float, cap: float) -> float:
+    """Kaç saniye beklenecek. 429/5xx'te sunucu Retry-After veriyorsa ona uy; vermiyorsa
+    katlanarak artan bekleme (base, 2*base, 4*base...). Hepsi cap ile sınırlı."""
+    if resp is not None and resp.status_code in _TEKRAR_KODLARI:
+        ra = resp.headers.get("Retry-After", "")
+        if ra.strip().isdigit():
+            return min(cap, max(1.0, float(ra)))
+        return min(cap, base * (2 ** attempt))
+    return 2 * (attempt + 1)
+
+
+def http_get(url: str, timeout: float = 20, retries: int = 2, headers=None,
+             backoff: float = 2, max_wait: float = 60, **kw):
+    """Hata olursa tekrar dener. 429 (çok fazla istek) ve 5xx'te daha uzun bekler:
+    GitHub Actions makineleri ortak IP kullandığı için Open-Meteo bazen 429 dönüyor
+    (20 Aralık 2026 akşam tahmini 2+4 sn bekleyip pes etti)."""
     last_exc = None
     h = {"User-Agent": USER_AGENT, **(headers or {})}
     for attempt in range(retries + 1):
+        resp = None
         try:
-            r = requests.get(url, timeout=timeout, headers=h, **kw)
-            r.raise_for_status()
-            return r
+            resp = requests.get(url, timeout=timeout, headers=h, **kw)
+            resp.raise_for_status()
+            return resp
         except requests.RequestException as e:
             last_exc = e
-            log.warning("GET %s başarısız (deneme %d): %s", url, attempt + 1, e)
+            if resp is None:  # bağlantı hatası vb.; HTTP yanıtı olmayabilir
+                resp = getattr(e, "response", None)
+            detay = ""
+            if resp is not None and resp.status_code in _TEKRAR_KODLARI:
+                detay = " | " + (resp.text or "")[:200].replace("\n", " ")
+            log.warning("GET %s başarısız (deneme %d): %s%s", url, attempt + 1, e, detay)
             if attempt < retries:
-                time.sleep(2 * (attempt + 1))
+                time.sleep(_bekleme(resp, attempt, backoff, max_wait))
     raise last_exc
 
 
