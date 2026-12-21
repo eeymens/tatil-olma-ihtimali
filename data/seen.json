@@ -1,7 +1,7 @@
 {
  "kaynaklar": {
   "Bursa": {
-   "consecutive_failures": 1,
+   "consecutive_failures": 0,
    "failure_alert_sent": false,
    "hazir_sayfalar": [
     "https://www.bursa.gov.tr/",
@@ -11,7 +11,7 @@
    "initialized": true
   },
   "Kocaeli": {
-   "consecutive_failures": 1,
+   "consecutive_failures": 0,
    "failure_alert_sent": false,
    "hazir_sayfalar": [
     "https://www.kocaeli.gov.tr/",
@@ -22,7 +22,7 @@
    "initialized": true
   },
   "Sakarya": {
-   "consecutive_failures": 1,
+   "consecutive_failures": 0,
    "failure_alert_sent": false,
    "hazir_sayfalar": [
     "https://www.sakarya.gov.tr/",
@@ -31,7 +31,7 @@
    "initialized": true
   },
   "Yalova": {
-   "consecutive_failures": 1,
+   "consecutive_failures": 0,
    "failure_alert_sent": false,
    "hazir_sayfalar": [
     "https://www.yalova.gov.tr/",
@@ -1420,6 +1420,12 @@
    "kaynak": "Sakarya",
    "notified": false,
    "title": "16.12.2026 Valimiz Sayın Ekrem Canalp, Şehir Hastanesi ve Bağlantı Yolunda İncelemelerde Bulundu"
+  },
+  "https://sakarya.gov.tr/valimiz-sayin-ekrem-canalp-serdivanda-acilis-ve-programlara-katildi": {
+   "first_seen": "2026-12-21T15:37:51+03:00",
+   "kaynak": "Sakarya",
+   "notified": false,
+   "title": "21.12.2026 Valimiz Sayın Ekrem Canalp, Serdivan'da Açılış ve Programlara Katıldı"
   },
   "https://sakarya.gov.tr/valimiz-sayin-ekrem-canalpin-10-aralik-dunya-insan-haklari-gunu-kutlama-mesaji-2026": {
    "first_seen": "2026-12-09T10:37:46+03:00",
