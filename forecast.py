@@ -275,6 +275,14 @@ def main() -> int:
     args = ap.parse_args()
     cfg = load_config()
 
+    # GitHub'ın kendi zamanlayıcısı ve cron-job.org aynı akşam ikisi de tetikleyebilir:
+    # aynı hedef gün için ikinci kez mesaj atma. Hava verisinden önce bakılıyor ki ikinci iş
+    # Open-Meteo'nun günlük sınırına takılıp boşuna hata vermesin (22 Aralık 2026, 02:15).
+    hedef = target_date(now_tr()).isoformat()
+    if not args.test and game.load().get("son_tahmin") == hedef:
+        log.info("%s için akşam tahmini zaten gönderilmiş, atlanıyor.", hedef)
+        return 0
+
     try:
         res = compute(cfg)
     except Exception as e:  # noqa: BLE001
@@ -283,11 +291,6 @@ def main() -> int:
         return 1
 
     log.info("Yarın %s -> %%%d %s", res["date"], res["pct"], res["contrib"])
-    # GitHub'ın kendi zamanlayıcısı ve cron-job.org aynı akşam ikisi de tetikleyebilir:
-    # aynı hedef gün için ikinci kez mesaj atma.
-    if not args.test and game.load().get("son_tahmin") == res["date"].isoformat():
-        log.info("%s için akşam tahmini zaten gönderilmiş, atlanıyor.", res["date"])
-        return 0
     msg = build_message(res, cfg, args.test)
     print(msg)
     quiet = is_quiet(res, cfg) and not args.test
