@@ -109,10 +109,20 @@
    "message_id": 71,
    "poll_id": "5859684518281087341",
    "sonuc": 0
+  },
+  "2026-12-23": {
+   "answers": {},
+   "bot_pct": 2,
+   "bot_tahmin": 0,
+   "chat_id": 7474115010,
+   "kapandi": false,
+   "message_id": 75,
+   "poll_id": "5861936318094771782",
+   "sonuc": null
   }
  },
  "offset": 821736137,
  "players": {},
- "son_tahmin": "2026-12-22",
+ "son_tahmin": "2026-12-23",
  "tatil_bitis": "2026-12-08"
 }
