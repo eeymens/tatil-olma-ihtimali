@@ -653,6 +653,31 @@ class TestKomsu(TempData):
         self.assertTrue(any("İstanbul tatil etti" in t for t in self.texts()))
 
 
+class TestYinelenenTahmin(TempData):
+    """22 Aralık 2026 02:15: tahmin 19:45'te zaten gönderilmişti, geciken ikinci iş yine de
+    Open-Meteo'ya gidip günlük sınırda (429) düştü. Gönderilmişse ağa hiç çıkmamalı."""
+
+    def _calistir(self, son_tahmin, argv=("forecast.py",)):
+        st = game.load()
+        st["son_tahmin"] = son_tahmin
+        game.save(st)
+        now = datetime(2026, 12, 22, 2, 15, tzinfo=TZ)
+        with mock.patch.object(sys, "argv", list(argv)), \
+                mock.patch.object(forecast, "now_tr", return_value=now), \
+                mock.patch.object(forecast, "send_telegram") as mesaj, \
+                mock.patch.object(forecast, "fetch_weather", side_effect=RuntimeError("429")) as hava:
+            return forecast.main(), hava.call_count, mesaj.call_count
+
+    def test_gonderilmisse_hava_verisi_istenmez(self):
+        self.assertEqual(self._calistir("2026-12-22"), (0, 0, 0))
+
+    def test_gonderilmemisse_hata_bildirilir(self):
+        self.assertEqual(self._calistir("2026-12-21"), (1, 1, 1))
+
+    def test_test_modu_yine_calisir(self):
+        self.assertEqual(self._calistir("2026-12-22", ("forecast.py", "--test")), (1, 1, 1))
+
+
 class HttpTekrarTest(unittest.TestCase):
     """Open-Meteo 429 verince hemen pes etmemeli (20 Aralık 2026 hatası)."""
 
