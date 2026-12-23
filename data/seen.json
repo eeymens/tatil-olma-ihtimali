@@ -55,9 +55,7 @@
   "consecutive_failures": 0,
   "failure_alert_sent": false
  },
- "mgm_seen": {
-  "2026-12-13|1|buzlanma,kar,rüzgar,yağış": "2026-12-12T00:08:07+03:00"
- },
+ "mgm_seen": {},
  "seen": {
   "https://bursa.gov.tr/10-aralik-dunya-insan-haklari-gunu-kapsaminda-vali-ayyildiza-ziyaret": {
    "first_seen": "2026-12-10T17:08:11+03:00",
