@@ -466,6 +466,12 @@
    "notified": false,
    "title": "25 Ara Basın Açıklaması (2026-90)"
   },
+  "https://istanbul.gov.tr/basin-aciklamasi-2026-91": {
+   "first_seen": "2026-12-29T13:52:46+03:00",
+   "kaynak": "İstanbul",
+   "notified": false,
+   "title": "29 Ara Basın Açıklaması (2026-91)"
+  },
   "https://istanbul.gov.tr/bir-bakista-istanbul": {
    "first_seen": "2026-12-08T04:57:38+03:00",
    "kaynak": "İstanbul",
@@ -1479,6 +1485,12 @@
    "kaynak": "Kocaeli",
    "notified": false,
    "title": "15.12.2026 Vali İlhami Aktaş’tan Gebze Güzeller OSB’de Fabrika Ziyaretleri"
+  },
+  "https://kocaeli.gov.tr/vali-ilhami-aktastan-imeak-deniz-ticaret-odasi-kocaeli-subesine-hayirli-olsun-ziyareti": {
+   "first_seen": "2026-12-29T13:52:39+03:00",
+   "kaynak": "Kocaeli",
+   "notified": false,
+   "title": "29.12.2026 Vali İlhami Aktaş’tan İMEAK Deniz Ticaret Odası Kocaeli Şubesi’ne Hayırlı Olsun Ziyareti"
   },
   "https://kocaeli.gov.tr/vali-ilhami-aktastan-is-insani-yakup-yavuza-gecmis-olsun-ziyareti": {
    "first_seen": "2026-12-07T00:26:04+03:00",
