@@ -155,10 +155,10 @@
    "bot_pct": 6,
    "bot_tahmin": 0,
    "chat_id": 7474115010,
-   "kapandi": false,
+   "kapandi": true,
    "message_id": 91,
    "poll_id": "5879796600292771595",
-   "sonuc": null
+   "sonuc": 0
   }
  },
  "offset": 821736137,
