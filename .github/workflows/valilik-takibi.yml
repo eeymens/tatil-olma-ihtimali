@@ -29,6 +29,10 @@ jobs:
       TELEGRAM_OYUN_CHAT_ID: ${{ secrets.TELEGRAM_OYUN_CHAT_ID }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Sırada bekleyen iş, tetiklendiği andaki değil başladığı andaki data/ ile çalışsın.
+          # Yoksa eski seen.json'la aynı haberi yeniden bulup commit'te çakışıyor (29 Aralık 2026).
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
